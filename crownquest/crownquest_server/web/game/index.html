@@ -288,6 +288,36 @@
             </p>
           </div>
 
+          <!-- Town Hall: Dynamic House Builder (1 Member = 1 Post-Styled House, up to 10) -->
+          <div id="th-builder-card" class="f-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="f-eyebrow">Town Hall · Houses</span>
+              <span id="th-house-count" class="font-mono text-xs text-[#7bc47f] tab-nums">10 / 10 Built</span>
+            </div>
+            <p class="text-[11.5px] text-[#a6b0a4] leading-relaxed">
+              Every member who joins builds their own house sized by Post — from <strong>Villager Cottage</strong> up to the <strong>Royal Mahal</strong>.
+            </p>
+            <form id="form-th-add-member" class="space-y-2">
+              <div class="flex gap-1.5">
+                <input id="inp-th-member-name" type="text" placeholder="New member name" required
+                  class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#151b16] border border-[#324034] text-xs focus:outline-none focus:border-[#5fa066]" />
+                <select id="inp-th-member-gender" class="px-2 py-1.5 rounded-lg bg-[#151b16] border border-[#324034] text-xs">
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </div>
+              <div class="flex gap-1.5">
+                <button id="btn-th-add-member" type="submit" class="flex-1 f-btn-primary py-1.5 px-2.5 text-xs">
+                  + Join &amp; Build House
+                </button>
+                <button id="btn-th-reset-one" type="button" title="Start from 1 house and watch village grow as members join"
+                  class="f-btn-ghost px-2.5 py-1.5 text-[11px] text-[#a6b0a4]">
+                  1 House
+                </button>
+              </div>
+            </form>
+          </div>
+
           <!-- Today's Quick Mission Progress -->
           <div class="f-card-warm p-4 space-y-2.5">
             <div class="flex items-center justify-between text-xs">
@@ -885,6 +915,7 @@
         angle: i * 1.15,
         radius: 15 + (i % 3) * 4,
       }));
+      let buildSparkles = [];
 
       // Helper: isometric diamond pad (CoC building tile)
       function drawIsoDiamond(ctx, cx, cy, rx, ry, fill, stroke, lw = 1.2) {
@@ -1109,8 +1140,8 @@
         ctx.save();
         ctx.translate(x, y);
 
-        // CoC square-diamond grass & stone building foundation pad
-        const padRx = post === 'King' || post === 'Queen' ? 42 : post === 'Minister' ? 37 : 33;
+        // CoC square-diamond grass & stone building foundation pad (Royal Mahal gets grandest estate!)
+        const padRx = post === 'King' || post === 'Queen' ? 50 : post === 'Minister' ? 38 : post === 'Sipahi' ? 34 : 30;
         const padRy = padRx * 0.5;
         drawIsoDiamond(
           ctx, 0, 11, padRx, padRy,
@@ -1128,20 +1159,27 @@
         ctx.fill();
 
         if (post === 'King' || post === 'Queen') {
-          // CoC Grand Royal Keep (2-tier isometric citadel + golden crest flag)
-          drawIsoBox(ctx, 0, 10, 26, 13, 18, '#b59469', '#9d7f59', '#755c3d');
-          drawIsoPyramidRoof(ctx, 0, -8, 30, 15, 14, post === 'Queen' ? '#a64d3e' : '#96512c', post === 'Queen' ? '#7c362a' : '#6e391d', '#d6a456');
-          // Upper royal turret
-          drawIsoBox(ctx, 0, -14, 14, 7, 13, '#c4a478', '#ad8c61', '#826745');
-          drawIsoPyramidRoof(ctx, 0, -27, 17, 9, 13, post === 'Queen' ? '#b35747' : '#a35b32', post === 'Queen' ? '#853c30' : '#784021', '#e8c06f');
-          // Waving royal banner
-          const wv = Math.sin(t * 3.5 + x) * 1.8;
-          ctx.strokeStyle = '#e8c06f';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(0, -39); ctx.lineTo(0, -52); ctx.stroke();
-          ctx.fillStyle = post === 'Queen' ? '#d97a6c' : '#e0b153';
+          // Grand Royal Mahal (Multi-tower Palace with Golden Dome & Flanking Minarets)
+          const roofL = post === 'Queen' ? '#ad4f42' : '#9c542b';
+          const roofR = post === 'Queen' ? '#7e362c' : '#703a1c';
+          drawIsoBox(ctx, 0, 13, 38, 19, 5, '#c7b08a', '#ab926b', '#826d4d');
+          drawIsoBox(ctx, -23, 3, 10, 5, 24, '#cfb68d', '#b89b70', '#8c7450');
+          drawIsoPyramidRoof(ctx, -23, -21, 12, 6, 11, roofL, roofR, '#e8c06f');
+          drawIsoBox(ctx, 23, 3, 10, 5, 24, '#cfb68d', '#b89b70', '#8c7450');
+          drawIsoPyramidRoof(ctx, 23, -21, 12, 6, 11, roofL, roofR, '#e8c06f');
+          drawIsoBox(ctx, 0, 10, 26, 13, 24, '#d9c29c', '#c2a77c', '#947c58');
+          drawIsoPyramidRoof(ctx, 0, -14, 30, 15, 14, roofL, roofR, '#e8c06f');
+          ctx.fillStyle = '#d9ae55';
+          ctx.beginPath(); ctx.arc(0, -28, 11, Math.PI, 0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f0cc78';
+          ctx.beginPath(); ctx.arc(-3, -31, 4.5, Math.PI, 0); ctx.fill();
+          const wv = Math.sin(t * 3.5 + x) * 2;
+          ctx.strokeStyle = '#f0cc78';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(0, -39); ctx.lineTo(0, -56); ctx.stroke();
+          ctx.fillStyle = post === 'Queen' ? '#d97a6c' : '#e6b84c';
           ctx.beginPath();
-          ctx.moveTo(0, -52); ctx.lineTo(12, -49 + wv); ctx.lineTo(0, -45); ctx.closePath();
+          ctx.moveTo(0, -56); ctx.lineTo(15, -52.5 + wv); ctx.lineTo(0, -48); ctx.closePath();
           ctx.fill();
         } else if (post === 'Minister') {
           // CoC Scholar Villa (stone & sage-green pitched roof + study chimney)
@@ -1546,6 +1584,20 @@
             [670, 484, 0.88], [764, 476, 0.96], [856, 466, 1.12],
           ].forEach(([tx, ty, sc]) => drawTree(vCtx, tx, ty, sc, sway));
 
+          // 8.5) Construction Golden Sparkles when Town Hall builds a new house
+          buildSparkles = buildSparkles.filter((sp) => t - sp.born < 1.8);
+          buildSparkles.forEach((sp) => {
+            const p = (t - sp.born) / 1.8;
+            for (let k = 0; k < 8; k++) {
+              const ang = (k / 8) * Math.PI * 2 + p * 2.2;
+              const rad = 12 + p * 34;
+              vCtx.fillStyle = `rgba(232, 198, 114, ${Math.max(0, 1 - p)})`;
+              vCtx.beginPath();
+              vCtx.arc(sp.x + Math.cos(ang) * rad, sp.y + Math.sin(ang) * rad * 0.55 - p * 16, 3 * (1 - p) + 1, 0, Math.PI * 2);
+              vCtx.fill();
+            }
+          });
+
           // 9) Subtle Peaceful Fireflies / Floating Spores (calm ambiance)
           for (let f = 0; f < 6; f++) {
             const fx = 180 + ((f * 137 + t * 10) % 560);
@@ -1569,6 +1621,12 @@
         const rect = vCanvas.getBoundingClientRect();
         const sx = (e.clientX - rect.left) * (vCanvas.width / rect.width);
         const sy = (e.clientY - rect.top) * (vCanvas.height / rect.height);
+        if (Math.hypot(sx - 460, sy - 250) <= 52) {
+          const inp = $('inp-th-member-name');
+          if (inp) inp.focus();
+          notify('Town Hall selected — add a member to build their new house!');
+          return;
+        }
         for (const item of clickableTargets) {
           if (Math.hypot(sx - item.x, sy - item.y) <= item.r) {
             state.selectedMemberId = item.memberId;
@@ -1985,6 +2043,18 @@
 
         // View 1: Village stats
         $('v-townhall-lv').textContent = v.townHallLv || 3;
+        {
+          const activeCount = state.members.filter((m) => !m.detached).length;
+          const cntEl = $('th-house-count');
+          if (cntEl) cntEl.textContent = `${activeCount} / ${v.maxMembers} Built`;
+          const addBtn = $('btn-th-add-member');
+          if (addBtn) {
+            addBtn.disabled = activeCount >= v.maxMembers;
+            addBtn.textContent = activeCount >= v.maxMembers
+              ? (v.mode === 'solo' ? 'Solo Limit (1/1)' : 'Village Full (10/10)')
+              : '+ Join & Build House';
+          }
+        }
         $('v-weekly-bar-txt').textContent = `Village Weekly Goal: ${v.weeklyDoneMins} / ${v.weeklyGoalMins} mins`;
         const doneTasks = state.tasks.filter((t) => t.done).length;
         $('v-daily-done-count').textContent = `${doneTasks} / ${state.tasks.length} Tasks`;
@@ -2186,6 +2256,68 @@
         pad.addEventListener('input', () => {
           try { localStorage.setItem(NOTES_KEY, pad.value); } catch (_) {}
           $('notes-saved-indicator').textContent = 'Saved ✓';
+        });
+
+        // Town Hall: Dynamic Member Join -> Auto-Build Post-Styled House (up to 10)
+        const SKIN_POOL = ['#eabfa0', '#f0c8ab', '#dca87e', '#e5ba95', '#f1ccb0'];
+        const TUNIC_POOL = ['#6eb375', '#877259', '#6e8c72', '#a87c52', '#7d8c69', '#8a735c'];
+        function addMemberToTownHall(name, gender) {
+          const active = state.members.filter((m) => !m.detached);
+          if (active.length >= state.village.maxMembers) {
+            notify(state.village.mode === 'solo' ? 'Solo village holds 1 house only.' : 'All 10 village houses are built!');
+            return;
+          }
+          const idx = active.length;
+          const newId = Math.max(0, ...state.members.map((m) => m.id)) + 1;
+          const member = {
+            id: newId,
+            name: name.trim(),
+            gender,
+            post: 'Villager',
+            rank: idx + 1,
+            bossDmg: Math.max(40, 120 + Math.floor(Math.random() * 140)),
+            studyMins: 25,
+            targetMins: 90,
+            breakMins: 5,
+            breakLimit: 60,
+            skin: SKIN_POOL[idx % SKIN_POOL.length],
+            tunic: TUNIC_POOL[idx % TUNIC_POOL.length],
+            focusing: false,
+            task: '',
+            detached: false,
+            isMe: false,
+          };
+          state.members.push(member);
+          recomputePosts(state, false);
+          const plot = HOUSE_PLOTS[Math.min(idx, HOUSE_PLOTS.length - 1)];
+          buildSparkles.push({ x: plot.x, y: plot.y, born: performance.now() * 0.001 });
+          state.selectedMemberId = member.id;
+          state.logs.unshift(`Town Hall built a new house for ${member.name} (${member.post}) — ${idx + 1}/${state.village.maxMembers} houses.`);
+          refreshAllDom();
+          saveState();
+          notify(`House #${idx + 1} built for ${member.name} (${member.post})!`);
+        }
+
+        $('form-th-add-member').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = $('inp-th-member-name').value.trim();
+          const gender = $('inp-th-member-gender').value;
+          if (!name) return;
+          addMemberToTownHall(name, gender);
+          $('inp-th-member-name').value = '';
+        });
+
+        $('btn-th-reset-one').addEventListener('click', () => {
+          const me = getMe();
+          state.village.mode = 'squad';
+          state.village.maxMembers = 10;
+          state.members = [{ ...me, detached: false }];
+          recomputePosts(state, false);
+          state.selectedMemberId = me.id;
+          state.logs.unshift(`${me.name} started a fresh 10-seat village (1/10 houses built). Add members via Town Hall!`);
+          refreshAllDom();
+          saveState();
+          notify('Village reset to 1 house — add members from Town Hall to watch houses build!');
         });
 
         // Room & Inactivity Controls
