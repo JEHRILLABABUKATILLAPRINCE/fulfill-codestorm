@@ -182,8 +182,12 @@
         </button>
       </nav>
 
-      <!-- Essential Player Summary Only (Level + Post) -->
+      <!-- Essential Player Summary + Live Serverpod Sync Indicator -->
       <div class="hidden sm:flex items-center gap-2 shrink-0">
+        <div id="serverpod-sync-pill" class="px-2.5 py-1 rounded-lg bg-[#1d261e] border border-[#324034] text-xs flex items-center gap-1.5" title="Serverpod 4.2 PostgreSQL + Live SSE Sync">
+          <span id="serverpod-sync-dot" class="w-2 h-2 rounded-full bg-[#d6a456]"></span>
+          <span id="serverpod-sync-text" class="text-[#a6b0a4]">Connecting…</span>
+        </div>
         <div class="px-2.5 py-1 rounded-lg bg-[#1d261e] border border-[#324034] text-xs tab-nums">
           <span class="text-[#a6b0a4]">Lv.</span><strong id="top-my-lv">4</strong>
           <span class="mx-1 text-[#324034]">|</span>
@@ -575,6 +579,19 @@
             </button>
           </div>
 
+          <form id="form-join-room" class="space-y-2.5 text-xs pt-2 border-t border-[#324034]">
+            <h3 class="font-semibold text-sm">Join a Friend's Live Village</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="inp-join-code" type="text" placeholder="Invite Code" maxlength="8" required class="px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034] font-mono uppercase" />
+              <input id="inp-join-name" type="text" placeholder="Your Name" required class="px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034]" />
+              <select id="inp-join-gender" class="px-2.5 py-2 rounded-lg bg-[#151b16] border border-[#324034]">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full f-btn-timber py-2 text-xs">Join Live Village</button>
+          </form>
+
           <form id="form-create-room" class="space-y-3 text-xs pt-2 border-t border-[#324034]">
             <h3 class="font-semibold text-sm">Start a Fresh Study Village</h3>
             <div class="grid grid-cols-2 gap-3">
@@ -813,6 +830,185 @@
         try {
           localStorage.setItem(SAVE_KEY, JSON.stringify(state));
         } catch (_) {}
+      }
+
+      // ==================== LIVE SERVERPOD 4.2 REST + SSE SYNC ENGINE ====================
+      const SERVER_SESSION_KEY = 'fulfill_serverpod_session_v1';
+      const MEMBER_SKINS = ['#e8c39e', '#f0cbb0', '#deb58c', '#eabfa0', '#d6a982', '#efc8ad', '#dca87e', '#e5ba95', '#f1ccb0', '#d9ac86'];
+      const MEMBER_TUNICS = ['#d6a456', '#c96b59', '#6a9fb5', '#6eb375', '#5f9466', '#9c7c5b', '#877259', '#7d8c69', '#9e7f66', '#7b6c57'];
+      let serverSession = null;
+      let serverLive = false;
+      let sseSource = null;
+
+      try {
+        const rawSess = localStorage.getItem(SERVER_SESSION_KEY);
+        if (rawSess) serverSession = JSON.parse(rawSess);
+      } catch (_) {}
+
+      function saveServerSession(villageId, memberId) {
+        serverSession = { villageId, memberId };
+        try { localStorage.setItem(SERVER_SESSION_KEY, JSON.stringify(serverSession)); } catch (_) {}
+      }
+
+      function setSyncStatus(mode, text) {
+        const dot = $('serverpod-sync-dot');
+        const lbl = $('serverpod-sync-text');
+        if (!dot || !lbl) return;
+        if (mode === 'live') {
+          dot.className = 'w-2 h-2 rounded-full bg-[#7bc47f]';
+          lbl.className = 'text-[#7bc47f] font-medium';
+        } else if (mode === 'connecting') {
+          dot.className = 'w-2 h-2 rounded-full bg-[#d6a456]';
+          lbl.className = 'text-[#d6a456]';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-[#a6b0a4]';
+          lbl.className = 'text-[#a6b0a4]';
+        }
+        lbl.textContent = text;
+      }
+
+      async function serverApi(path, body) {
+        const res = await fetch('/api/game' + path, {
+          method: body === undefined ? 'GET' : 'POST',
+          headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      function applyServerSnapshot(snap, myMemberId, announce = true) {
+        if (!snap || !snap.village) return;
+        const v = snap.village;
+        const prevMe = state && Array.isArray(state.members) ? state.members.find((m) => m.isMe) : null;
+        const prevPost = prevMe ? prevMe.post : null;
+        const prevCount = state && Array.isArray(state.members) ? state.members.filter((m) => !m.detached).length : 0;
+
+        const targetMyId = myMemberId || (serverSession && serverSession.memberId) || (prevMe && prevMe.id) || null;
+        const mappedMembers = (snap.members || []).map((m, idx) => ({
+          id: m.id,
+          name: m.playerName,
+          gender: m.gender === 'female' ? 'female' : 'male',
+          post: m.royalTitle || 'Villager',
+          rank: m.positionRank || idx + 1,
+          bossDmg: m.xp || 0,
+          studyMins: m.todayStudyMins ?? m.studyMinutes ?? 0,
+          targetMins: m.dailyTargetMins || 90,
+          breakMins: m.todayBreakMins || 0,
+          breakLimit: m.dailyBreakBudgetMins || 60,
+          skin: MEMBER_SKINS[(m.id || idx) % MEMBER_SKINS.length],
+          tunic: MEMBER_TUNICS[(m.id || idx) % MEMBER_TUNICS.length],
+          focusing: !!m.isFocusingNow,
+          task: m.currentFocusTask || '',
+          detached: !!m.isDetached,
+          isMe: targetMyId != null ? m.id === targetMyId : idx === 0,
+        }));
+
+        if (mappedMembers.length && !mappedMembers.some((m) => m.isMe)) {
+          mappedMembers[0].isMe = true;
+        }
+
+        const mappedTasks = (snap.missions || []).map((m) => ({
+          id: m.id,
+          title: m.title,
+          subject: m.subjectTag || 'Study',
+          mins: m.targetMinutes || 30,
+          done: !!m.isCompleted,
+        }));
+
+        const mappedLogs = (snap.events || []).map((ev) => ev.headline);
+
+        state.village = {
+          id: v.id,
+          name: v.name,
+          inviteCode: v.inviteCode,
+          mode: v.mode || 'squad',
+          maxMembers: v.maxMembers || 10,
+          townHallLv: Math.max(1, Math.min(5, v.level || 1)),
+          weeklyGoalMins: v.commonQuestTargetMins || 500,
+          weeklyDoneMins: v.commonQuestProgressMins || 0,
+          bossName: v.bossName || 'Bramble Iron-Golem',
+          bossLv: v.bossLevel || 1,
+          bossHp: v.bossHp ?? 500,
+          bossMaxHp: v.bossMaxHp ?? 600,
+          status: v.status || 'active',
+        };
+        state.members = mappedMembers;
+        if (mappedTasks.length) state.tasks = mappedTasks;
+        if (mappedLogs.length) state.logs = mappedLogs;
+
+        const meNow = getMe();
+        if (!state.members.some((m) => m.id === state.selectedMemberId) && meNow) {
+          state.selectedMemberId = meNow.id;
+        }
+
+        const newCount = mappedMembers.filter((m) => !m.detached).length;
+        if (announce && newCount > prevCount && prevCount > 0) {
+          const plot = HOUSE_PLOTS[Math.min(newCount - 1, HOUSE_PLOTS.length - 1)];
+          buildSparkles.push({ x: plot.x, y: plot.y, born: performance.now() * 0.001 });
+        }
+        if (announce && meNow && prevPost && prevPost !== meNow.post) {
+          audio.playLevelUp();
+          notify(`New Post Unlocked: ${meNow.post} (${HOUSE_LABELS[meNow.post] || 'Village Home'})!`);
+        }
+
+        refreshAllDom();
+        saveState();
+      }
+
+      function connectServerSse(villageId) {
+        if (sseSource) {
+          try { sseSource.close(); } catch (_) {}
+          sseSource = null;
+        }
+        if (!villageId || typeof EventSource === 'undefined') return;
+        try {
+          sseSource = new EventSource(`/api/game/events/${villageId}`);
+          sseSource.onopen = () => setSyncStatus('live', 'Serverpod Live');
+          sseSource.onmessage = (ev) => {
+            try {
+              const snap = JSON.parse(ev.data);
+              applyServerSnapshot(snap, serverSession && serverSession.memberId, true);
+            } catch (_) {}
+          };
+          sseSource.onerror = () => {
+            if (serverLive) setSyncStatus('connecting', 'Reconnecting…');
+          };
+        } catch (_) {}
+      }
+
+      async function initServerpodSync() {
+        if (window.location.protocol === 'file:') {
+          setSyncStatus('offline', 'Standalone Local');
+          return;
+        }
+        setSyncStatus('connecting', 'Syncing Serverpod…');
+        try {
+          await serverApi('/health');
+          serverLive = true;
+          if (serverSession && serverSession.villageId) {
+            try {
+              const loaded = await serverApi(`/village/${serverSession.villageId}`);
+              applyServerSnapshot(loaded.snapshot, serverSession.memberId, false);
+              connectServerSse(serverSession.villageId);
+              setSyncStatus('live', 'Serverpod Live');
+              return;
+            } catch (_) {
+              serverSession = null;
+            }
+          }
+          const demo = await serverApi('/demo', { playerName: 'Prince', gender: 'male' });
+          saveServerSession(demo.snapshot.village.id, demo.memberId);
+          applyServerSnapshot(demo.snapshot, demo.memberId, false);
+          connectServerSse(demo.snapshot.village.id);
+          setSyncStatus('live', 'Serverpod Live');
+        } catch (_) {
+          serverLive = false;
+          setSyncStatus('offline', 'Offline Local');
+        }
       }
 
       function calcLevel(bossDmg) {
@@ -1695,6 +1891,14 @@
         recomputePosts(state, true);
         refreshAllDom();
         saveState();
+        if (serverLive && serverSession) {
+          serverApi('/complete', {
+            villageId: serverSession.villageId,
+            memberId: serverSession.memberId,
+            minutesStudied: allTasksDone ? 45 : 30,
+            customSummary: allTasksDone ? 'Daily Finisher Boss Strike' : 'Solo Boss Strike',
+          }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, true)).catch(() => {});
+        }
       }
 
       function triggerFullVillageRaidAnim() {
@@ -1731,6 +1935,14 @@
         state.village.bossHp = Math.max(40, state.village.bossHp - teamDmg);
         refreshAllDom();
         saveState();
+        if (serverLive && serverSession) {
+          serverApi('/complete', {
+            villageId: serverSession.villageId,
+            memberId: serverSession.memberId,
+            minutesStudied: 45,
+            customSummary: 'Full-Village Boss Assault',
+          }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, true)).catch(() => {});
+        }
       }
 
       function renderBossArenaFrame(t) {
@@ -1936,12 +2148,30 @@
           stopStudioTimer();
           me.focusing = false;
           saveState();
+          if (serverLive && serverSession) {
+            serverApi('/focus', {
+              villageId: serverSession.villageId,
+              memberId: serverSession.memberId,
+              isFocusing: false,
+              taskLabel: '',
+            }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, false)).catch(() => {});
+          }
           return;
         }
         studio.running = true;
         me.focusing = true;
+        const activeTask = state.tasks.find((t) => !t.done);
+        me.task = activeTask ? activeTask.title : 'Deep Focus Session';
         $('btn-st-toggle').textContent = 'Pause Session';
         audio.tone(440, 0.15);
+        if (serverLive && serverSession) {
+          serverApi('/focus', {
+            villageId: serverSession.villageId,
+            memberId: serverSession.memberId,
+            isFocusing: true,
+            taskLabel: me.task,
+          }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, false)).catch(() => {});
+        }
 
         studio.handle = setInterval(() => {
           if (studio.mode === 'stopwatch') {
@@ -1982,6 +2212,14 @@
         refreshAllDom();
         saveState();
         notify(`+${pts} Boss Strike Point earned! Head to "3. Boss Raid" to attack the Boss!`);
+        if (serverLive && serverSession) {
+          serverApi('/complete', {
+            villageId: serverSession.villageId,
+            memberId: serverSession.memberId,
+            minutesStudied: mins,
+            customSummary: `${mins}m Focus Studio Block`,
+          }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, true)).catch(() => {});
+        }
       }
 
       // ==================== DOM RENDERING ACROSS ALL 5 DEDICATED VIEWS ====================
@@ -2108,6 +2346,15 @@
             audio.playLevelUp();
             refreshAllDom();
             saveState();
+            if (serverLive && serverSession) {
+              serverApi('/complete', {
+                villageId: serverSession.villageId,
+                memberId: serverSession.memberId,
+                missionId: found.id,
+                minutesStudied: found.mins || 25,
+                customSummary: found.title,
+              }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, true)).catch(() => {});
+            }
           });
         });
 
@@ -2219,6 +2466,13 @@
           );
           refreshAllDom();
           saveState();
+          if (serverLive && serverSession) {
+            serverApi('/break', {
+              villageId: serverSession.villageId,
+              memberId: serverSession.memberId,
+              breakMinutes: 15,
+            }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, false)).catch(() => {});
+          }
         });
 
         $('btn-edit-targets').addEventListener('click', () => $('form-set-hours').classList.toggle('hidden'));
@@ -2231,20 +2485,44 @@
           refreshAllDom();
           saveState();
           notify('Daily study & break hours updated.');
+          if (serverLive && serverSession) {
+            serverApi('/plan', {
+              villageId: serverSession.villageId,
+              memberId: serverSession.memberId,
+              dailyTargetMins: me.targetMins,
+              dailyBreakBudgetMins: me.breakLimit,
+            }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, false)).catch(() => {});
+          }
         });
 
         $('form-new-task').addEventListener('submit', (e) => {
           e.preventDefault();
           const title = $('inp-new-task-title').value.trim();
           if (!title) return;
+          const subject = $('inp-new-task-sub').value;
+          const mins = Number($('inp-new-task-mins').value || 30);
+          $('inp-new-task-title').value = '';
+          if (serverLive && serverSession) {
+            serverApi('/mission', {
+              villageId: serverSession.villageId,
+              memberId: serverSession.memberId,
+              title,
+              subjectTag: subject,
+              targetMinutes: mins,
+              isCommonQuest: false,
+            }).then((res) => {
+              applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+              notify('Study target synced to Serverpod!');
+            }).catch((err) => notify(`Failed to add target: ${err.message}`));
+            return;
+          }
           state.tasks.push({
             id: Date.now(),
             title,
-            subject: $('inp-new-task-sub').value,
-            mins: Number($('inp-new-task-mins').value || 30),
+            subject,
+            mins,
             done: false,
           });
-          $('inp-new-task-title').value = '';
           refreshAllDom();
           saveState();
           notify('Study target added.');
@@ -2265,6 +2543,19 @@
           const active = state.members.filter((m) => !m.detached);
           if (active.length >= state.village.maxMembers) {
             notify(state.village.mode === 'solo' ? 'Solo village holds 1 house only.' : 'All 10 village houses are built!');
+            return;
+          }
+          if (serverLive && serverSession && state.village.inviteCode) {
+            serverApi('/join', {
+              inviteCode: state.village.inviteCode,
+              playerName: name.trim(),
+              gender,
+            }).then((res) => {
+              const plot = HOUSE_PLOTS[Math.min(active.length, HOUSE_PLOTS.length - 1)];
+              buildSparkles.push({ x: plot.x, y: plot.y, born: performance.now() * 0.001 });
+              applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+              notify(`House #${active.length + 1} built & synced for ${name.trim()}!`);
+            }).catch((err) => notify(err.message));
             return;
           }
           const idx = active.length;
@@ -2309,6 +2600,20 @@
 
         $('btn-th-reset-one').addEventListener('click', () => {
           const me = getMe();
+          if (serverLive) {
+            serverApi('/create', {
+              villageName: state.village.name || 'Greenwood Study Village',
+              mode: 'squad',
+              playerName: me.name || 'Prince',
+              gender: me.gender || 'male',
+            }).then((res) => {
+              saveServerSession(res.snapshot.village.id, res.memberId);
+              applyServerSnapshot(res.snapshot, res.memberId, false);
+              connectServerSse(res.snapshot.village.id);
+              notify('Fresh 10-seat Village created on Serverpod (1/10 houses)! Add members from Town Hall!');
+            }).catch((err) => notify(err.message));
+            return;
+          }
           state.village.mode = 'squad';
           state.village.maxMembers = 10;
           state.members = [{ ...me, detached: false }];
@@ -2327,12 +2632,53 @@
           notify(`Copied Village Code: ${state.village.inviteCode}`);
         });
 
+        const joinForm = $('form-join-room');
+        if (joinForm) {
+          joinForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const code = $('inp-join-code').value.trim().toUpperCase();
+            const pname = $('inp-join-name').value.trim();
+            const gender = $('inp-join-gender').value;
+            if (!code || !pname) return;
+            if (!serverLive) {
+              notify('Live multiplayer join requires Serverpod backend connection.');
+              return;
+            }
+            serverApi('/join', { inviteCode: code, playerName: pname, gender })
+              .then((res) => {
+                saveServerSession(res.snapshot.village.id, res.memberId);
+                applyServerSnapshot(res.snapshot, res.memberId, false);
+                connectServerSse(res.snapshot.village.id);
+                switchView('village');
+                $('inp-join-code').value = '';
+                notify(`Joined ${res.snapshot.village.name} live!`);
+              })
+              .catch((err) => notify(err.message));
+          });
+        }
+
         $('form-create-room').addEventListener('submit', (e) => {
           e.preventDefault();
           const mode = $('inp-room-mode').value;
           const gender = $('inp-room-gender').value;
           const vname = $('inp-room-vname').value.trim() || 'Greenwood Study Village';
           const pname = $('inp-room-pname').value.trim() || 'Prince';
+
+          if (serverLive) {
+            serverApi('/create', {
+              villageName: vname,
+              mode,
+              playerName: pname,
+              gender,
+            }).then((res) => {
+              saveServerSession(res.snapshot.village.id, res.memberId);
+              applyServerSnapshot(res.snapshot, res.memberId, false);
+              connectServerSse(res.snapshot.village.id);
+              switchView('village');
+              notify(`Created ${vname} on Serverpod!`);
+            }).catch((err) => notify(err.message));
+            return;
+          }
 
           state = {
             currentView: 'village',
@@ -2367,6 +2713,18 @@
         });
 
         $('btn-reset-demo10').addEventListener('click', () => {
+          if (serverLive) {
+            serverApi('/demo', { playerName: 'Prince', gender: 'male' })
+              .then((res) => {
+                saveServerSession(res.snapshot.village.id, res.memberId);
+                applyServerSnapshot(res.snapshot, res.memberId, false);
+                connectServerSse(res.snapshot.village.id);
+                switchView('village');
+                notify('Loaded live 10-Member Study Village on Serverpod!');
+              })
+              .catch((err) => notify(err.message));
+            return;
+          }
           state = buildDefault10Village('Prince', 'male');
           switchView('village');
           refreshAllDom();
@@ -2375,6 +2733,17 @@
         });
 
         $('btn-test-1d').addEventListener('click', () => {
+          if (serverLive && serverSession) {
+            serverApi('/simulate', {
+              villageId: serverSession.villageId,
+              memberId: serverSession.memberId,
+              scenario: 'idle_1_day',
+            }).then((res) => {
+              applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+              notify('1-Day Idle Warning triggered on Serverpod!');
+            }).catch((err) => notify(err.message));
+            return;
+          }
           state.logs.unshift('24h Inactivity Warning: Boss damaged the outer timber fence!');
           notify('1-Day Idle Warning: Complete a study task before Day 7!');
           refreshAllDom();
@@ -2382,6 +2751,17 @@
         });
 
         $('btn-test-detach').addEventListener('click', () => {
+          if (serverLive && serverSession) {
+            serverApi('/simulate', {
+              villageId: serverSession.villageId,
+              memberId: serverSession.memberId,
+              scenario: 'detach_member_7_days',
+            }).then((res) => {
+              applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+              notify('7-Day Inactivity Detach processed by Serverpod!');
+            }).catch((err) => notify(err.message));
+            return;
+          }
           const slacker = [...state.members].reverse().find((m) => !m.detached && !m.isMe);
           if (slacker) {
             slacker.detached = true;
@@ -2394,6 +2774,17 @@
         });
 
         $('btn-test-restore').addEventListener('click', () => {
+          if (serverLive && serverSession) {
+            serverApi('/simulate', {
+              villageId: serverSession.villageId,
+              memberId: serverSession.memberId,
+              scenario: 'rebuild',
+            }).then((res) => {
+              applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+              notify('All Village homes & residents restored on Serverpod!');
+            }).catch((err) => notify(err.message));
+            return;
+          }
           state.members.forEach((m) => (m.detached = false));
           recomputePosts(state, false);
           state.logs.unshift('Village restored! All residents active.');
@@ -2413,6 +2804,7 @@
         try { refreshAllDom(); } catch (e) { console.error('refreshAllDom error:', e); }
         try { renderVillageFrame(performance.now()); } catch (e) { console.error('renderVillageFrame error:', e); }
         try { renderBossArenaFrame(0); } catch (_) {}
+        initServerpodSync();
       }
 
       if (document.readyState === 'loading') {
