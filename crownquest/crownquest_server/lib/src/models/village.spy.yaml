@@ -1,0 +1,27 @@
+class: Village
+table: village
+fields:
+  name: String
+  inviteCode: String, unique
+  mode: String, default='squad'
+  maxMembers: int, default=10
+  level: int, default=1
+  gold: int, default=150
+  xpTotal: int, default=0
+  hp: int, default=100
+  maxHp: int, default=100
+  bossName: String, default='Kaal-Senapati'
+  bossLevel: int, default=1
+  bossHp: int, default=500
+  bossMaxHp: int, default=500
+  darbarLevel: int, default=1
+  sanctumLevel: int, default=1
+  treasuryLevel: int, default=1
+  rampartLevel: int, default=1
+  barracksLevel: int, default=1
+  commonQuestTitle: String, default='Fortify the Highland Prakara & Repel Kaal-Senapati'
+  commonQuestTargetMins: int, default=300
+  commonQuestProgressMins: int, default=0
+  status: String, default='active'
+  createdAt: DateTime, default=now
+  lastActivityAt: DateTime, default=now

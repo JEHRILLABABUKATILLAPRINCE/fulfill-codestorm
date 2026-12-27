@@ -1,0 +1,26 @@
+class: VillageMember
+table: village_member
+fields:
+  villageId: int, relation(parent=village, onDelete=Cascade)
+  playerName: String
+  gender: String, default='male'
+  avatarCrest: String, default='lion'
+  positionRank: int, default=10
+  royalTitle: String, default='Villager'
+  xp: int, default=0
+  goldContributed: int, default=0
+  studyMinutes: int, default=0
+  missionsCompleted: int, default=0
+  dailyTargetMins: int, default=90
+  todayStudyMins: int, default=0
+  dailyBreakBudgetMins: int, default=60
+  todayBreakMins: int, default=0
+  hasBurnoutDebuff: bool, default=false
+  isFocusingNow: bool, default=false
+  currentFocusTask: String, default=''
+  isDetached: bool, default=false
+  joinedAt: DateTime, default=now
+  lastTaskAt: DateTime, default=now
+indexes:
+  village_member_village_idx:
+    fields: villageId

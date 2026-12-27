@@ -1,0 +1,20 @@
+class: QuestMission
+table: quest_mission
+fields:
+  villageId: int, relation(parent=village, onDelete=Cascade)
+  memberId: int?
+  ownerName: String, default=''
+  title: String
+  subjectTag: String, default='Core Study'
+  targetMinutes: int, default=30
+  loggedMinutes: int, default=0
+  rewardXp: int, default=100
+  rewardGold: int, default=65
+  bossDamage: int, default=55
+  isCommonQuest: bool, default=false
+  isCompleted: bool, default=false
+  createdAt: DateTime, default=now
+  completedAt: DateTime?
+indexes:
+  quest_mission_village_idx:
+    fields: villageId

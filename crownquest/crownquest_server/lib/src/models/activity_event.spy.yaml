@@ -1,0 +1,11 @@
+class: ActivityEvent
+table: activity_event
+fields:
+  villageId: int, relation(parent=village, onDelete=Cascade)
+  eventType: String
+  actorName: String
+  headline: String
+  createdAt: DateTime, default=now
+indexes:
+  activity_event_village_idx:
+    fields: villageId

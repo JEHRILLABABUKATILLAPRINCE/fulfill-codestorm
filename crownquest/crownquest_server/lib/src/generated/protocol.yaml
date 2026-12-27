@@ -1,0 +1,12 @@
+village:
+  - createVillage:
+  - createPopulatedDemo:
+  - joinVillage:
+  - getVillageSnapshot:
+  - createMission:
+  - completeStudyWork:
+  - logRestBreak:
+  - upgradeStructure:
+  - watchVillage:
+greeting:
+  - hello:

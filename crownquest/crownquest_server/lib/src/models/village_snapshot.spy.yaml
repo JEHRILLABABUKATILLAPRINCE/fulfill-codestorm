@@ -1,0 +1,7 @@
+class: VillageSnapshot
+fields:
+  village: Village
+  members: List<VillageMember>
+  missions: List<QuestMission>
+  events: List<ActivityEvent>
+  serverTime: DateTime

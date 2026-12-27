@@ -1,0 +1,10 @@
+**/.dart_tool/
+**/build/
+**/.packages
+**/pubspec.lock
+**/.flutter-plugins*
+**/.idea/
+**/.vscode/
+**/.DS_Store
+tools/Fulfill_v3_backup.html
+crownquest/crownquest_server/config/passwords.yaml
