@@ -922,6 +922,85 @@
     </div>
   </div>
 
+  <!-- Distraction-Free Continuous Study Mode (Deep Focus Lock Overlay) -->
+  <div id="zen-focus-overlay" class="hidden fixed inset-0 z-50 bg-[#0d120e] text-[#f0ece1] flex flex-col justify-between p-5 sm:p-8 overflow-y-auto">
+    <!-- Top Status Strip -->
+    <div class="max-w-3xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#7bc47f] animate-pulse"></span>
+        <strong class="tracking-wide uppercase text-[#7bc47f]">Deep Focus Lock · Do Not Disturb</strong>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 font-mono">
+        <span id="zen-unbroken-pill" class="px-2.5 py-1 rounded-md bg-[#182019] border border-[#324034] text-[#a6b0a4]">
+          Unbroken: 00:00
+        </span>
+        <span id="zen-distract-pill" class="px-2.5 py-1 rounded-md bg-[#182019] border border-[#324034] text-[#7bc47f]">
+          Distractions: 0
+        </span>
+        <button id="btn-zen-fullscreen" type="button" class="px-2.5 py-1 rounded-md bg-[#182019] hover:bg-[#253026] border border-[#324034] text-[#f0ece1]">
+          ⛶ Fullscreen
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Distraction-Free Clock & 100 pts/hr Progress -->
+    <div class="max-w-xl w-full mx-auto my-auto py-8 text-center space-y-6">
+      <div class="space-y-1">
+        <p id="zen-task-label" class="text-xs uppercase tracking-widest text-[#d6a456]">Continuous Study Session</p>
+        <div id="zen-clock" class="font-mono text-7xl sm:text-8xl font-bold tracking-tight tab-nums text-[#f3efe4]">
+          60:00
+        </div>
+        <p id="zen-guard-msg" class="text-xs text-[#a6b0a4]">
+          Tab-Switch Guard active: leaving this tab auto-pauses the timer so every minute is genuine focus.
+        </p>
+      </div>
+
+      <!-- 100 pts/hr Proportional Meter -->
+      <div class="p-4 rounded-xl bg-[#151b16] border border-[#324034] space-y-2 text-left">
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-[#a6b0a4]">Proportional Rate: 100 pts / hour</span>
+          <strong id="zen-pts-earned" class="text-[#d6a456]">+0 / 100 pts earned</strong>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[#1d261e] overflow-hidden">
+          <div id="zen-pts-bar" class="h-full bg-[#7bc47f] transition-all" style="width:0%"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#a6b0a4]">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="chk-zen-autocontinue" type="checkbox" checked class="accent-[#5fa066]" />
+            <span>Continuous Flow (auto-start next hour when block ends)</span>
+          </label>
+          <span id="zen-session-total" class="font-mono text-[#7bc47f]">Total locked: 0m</span>
+        </div>
+      </div>
+
+      <!-- Primary Controls -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="btn-zen-toggle" type="button" class="f-btn-primary px-6 py-2.5 text-xs">
+          Pause Focus
+        </button>
+        <button id="btn-zen-claim-exit" type="button" class="f-btn-ghost px-5 py-2.5 text-xs">
+          Stop, Claim Earned &amp; Exit
+        </button>
+      </div>
+
+      <!-- Quick Ambience & Minimal Scratchpad Toggle -->
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+        <button type="button" data-zen-amb="off" class="zen-amb-btn px-3 py-1.5 rounded-lg bg-[#182019] border border-[#324034] text-[#a6b0a4]">Silent</button>
+        <button type="button" data-zen-amb="rain" class="zen-amb-btn px-3 py-1.5 rounded-lg bg-[#182019] border border-[#324034] text-[#a6b0a4]">Soft Rain</button>
+        <button type="button" data-zen-amb="forest" class="zen-amb-btn px-3 py-1.5 rounded-lg bg-[#182019] border border-[#324034] text-[#a6b0a4]">Forest Wind</button>
+        <button id="btn-zen-notes-toggle" type="button" class="px-3 py-1.5 rounded-lg bg-[#182019] border border-[#324034] text-[#d6a456]">✎ Quick Notes</button>
+      </div>
+
+      <div id="zen-notes-box" class="hidden text-left">
+        <textarea id="zen-notes-pad" rows="3" placeholder="Jot formulas or doubts here without leaving Focus Lock..." class="w-full p-3 rounded-xl bg-[#151b16] border border-[#324034] text-xs text-[#f0ece1] focus:outline-none focus:border-[#5fa066]"></textarea>
+      </div>
+    </div>
+
+    <div class="max-w-3xl w-full mx-auto text-center text-[11px] text-[#788479]">
+      All village chat popups &amp; notifications are muted while Deep Focus Lock is active.
+    </div>
+  </div>
+
   <!-- Toast Notifications -->
   <div id="toast-area" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs"></div>
 
@@ -1024,8 +1103,11 @@
 
       const audio = new AudioStudio();
 
-      function notify(msg) {
+      let isZenLocked = false;
+      function notify(msg, force = false) {
+        if (isZenLocked && !force) return;
         const area = $('toast-area');
+        if (!area) return;
         const el = document.createElement('div');
         el.className = 'px-3.5 py-2.5 rounded-lg bg-[#253026] border border-[#5fa066] text-[#f0ece1] text-xs font-medium shadow-xl';
         el.textContent = msg;
@@ -3745,12 +3827,47 @@
         $('btn-full-village-raid').addEventListener('click', triggerFullVillageRaidAnim);
         $('btn-solo-strike').addEventListener('click', triggerSoloStrikeAnim);
 
-        // Study Studio Controls
+        // Study Studio & Deep Focus Lock Controls
         document.querySelectorAll('.tmode-btn').forEach((b) => {
           b.addEventListener('click', () => setStudioMode(b.dataset.tmode));
         });
         $('btn-st-toggle').addEventListener('click', toggleStudioTimer);
-        $('btn-st-finish').addEventListener('click', () => finishStudyBlock());
+        $('btn-st-finish').addEventListener('click', () => finishStudyBlock({ autoCompleted: false }));
+        if ($('btn-enter-zen')) $('btn-enter-zen').addEventListener('click', enterZenFocusLock);
+        if ($('btn-zen-toggle')) $('btn-zen-toggle').addEventListener('click', toggleStudioTimer);
+        if ($('btn-zen-claim-exit')) $('btn-zen-claim-exit').addEventListener('click', () => exitZenFocusLock(true));
+        if ($('btn-zen-fullscreen')) {
+          $('btn-zen-fullscreen').addEventListener('click', () => {
+            const ov = $('zen-focus-overlay');
+            if (!document.fullscreenElement && ov && ov.requestFullscreen) {
+              ov.requestFullscreen().catch(() => {});
+            } else if (document.fullscreenElement && document.exitFullscreen) {
+              document.exitFullscreen().catch(() => {});
+            }
+          });
+        }
+        document.querySelectorAll('.zen-amb-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            audio.setAmbience(b.dataset.zenAmb);
+            document.querySelectorAll('.zen-amb-btn').forEach((x) => {
+              x.className = x === b
+                ? 'zen-amb-btn px-3 py-1.5 rounded-lg bg-[#253026] border border-[#5fa066] text-[#f0ece1] font-medium'
+                : 'zen-amb-btn px-3 py-1.5 rounded-lg bg-[#182019] border border-[#324034] text-[#a6b0a4]';
+            });
+          });
+        });
+        if ($('btn-zen-notes-toggle') && $('zen-notes-box')) {
+          $('btn-zen-notes-toggle').addEventListener('click', () => {
+            $('zen-notes-box').classList.toggle('hidden');
+          });
+        }
+        if ($('zen-notes-pad')) {
+          $('zen-notes-pad').addEventListener('input', () => {
+            const val = $('zen-notes-pad').value;
+            if ($('study-notes-pad')) $('study-notes-pad').value = val;
+            try { localStorage.setItem(NOTES_KEY, val); } catch (_) {}
+          });
+        }
 
         document.querySelectorAll('.amb-btn').forEach((b) => {
           b.addEventListener('click', () => {

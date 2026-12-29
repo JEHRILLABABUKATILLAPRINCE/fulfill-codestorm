@@ -29,8 +29,12 @@ Plain study timers lack social accountability, while noisy gamified apps break d
   - The member who creates a Village is automatically assigned as **Village Admin** (`founderMemberId`), enforced on the Serverpod backend and PostgreSQL.
   - **Admin-Only Kick Out:** Only the Village Admin can kick residents out from the **Posts** leaderboard, **Scholar Profile Inspector**, or **Chat Roster** — instantly freeing a house plot and recalculating ranks live.
   - **Admin-Only Chat ON / OFF (Focus Lock):** The Village Admin can toggle Village Chat **OFF** during intense exam/study blocks (pausing member chat while allowing Admin announcements) and turn it back **ON** anytime.
-- **PCMB Study Studio & Daily Break Budget:**
-  - Pomodoro (25m), Deep Work (50m), and Open Stopwatch modes, Web Audio ambient soundscapes (Soft Rain / Forest Wind), auto-saving Revision Notes, and a restorative Daily Break Budget.
+- **Customizable Study-Hours Head Element Aura (0h → 6h → 14h MAX):**
+  - Every resident displays an animated elemental aura above their head on the 2D Village & Boss Raid canvases: `< 6h` shows a small flame/element, `6h–14h` grows progressively stronger, and `14h` locks at **MAX Fixed** with a radiant halo.
+  - Each scholar can customize their element (**🔥 Fire**, **💧 Water**, **⚡ Electricity**) or **✕ Remove** it anytime, synced live via PostgreSQL & SSE.
+- **PCMB Study Studio, Fair 100 pts/hr Scoring & Deep Focus Lock:**
+  - **Fair Proportional Study Points (`100 pts / hour`):** Tracks real elapsed focus seconds — turning the timer on for 2 minutes and stopping early only awards proportional points (`~3 pts`, `0` Boss Strikes), never full `100 pts`. Completing a full 60-minute hour awards `+100 Study Points` & `+2 Boss Strikes`.
+  - **Deep Focus Lock (Zero-Distraction Continuous Study Mode):** Fullscreen Do-Not-Disturb overlay with **Tab-Switch Distraction Guard** (auto-pauses timer if you switch tabs), **Continuous Auto-Flow** across study hours, ambient soundscapes (Soft Rain / Forest Wind), and inline formula notes.
 - **1-Day & 7-Day Inactivity Siege Engine:**
   - Recurring Serverpod `FutureCall` (`SiegeFutureCall`) evaluates inactivity every 15 minutes: 24h idle triggers a Boss Siege warning; 7 days idle resets streaks and detaches slackers (or ends an abandoned village). Includes one-click Judge Simulation buttons in **Profile & Room**.
 

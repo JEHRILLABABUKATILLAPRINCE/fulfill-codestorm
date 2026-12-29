@@ -931,7 +931,7 @@ class GameEngineService {
       }
     }
 
-    final clampedMins = minutesStudied.clamp(5, 240);
+    final clampedMins = minutesStudied.clamp(1, 240);
 
     // Evaluate mild Burnout Debuff if studying marathon blocks while skipping scheduled break budget
     final projectedTodayStudy = member.todayStudyMins + clampedMins;
@@ -940,30 +940,24 @@ class GameEngineService {
         member.todayBreakMins < 10;
     final burnoutActive = skippedBreaks || member.hasBurnoutDebuff;
 
-    // Base rewards + Building & Royal Court multipliers
-    final baseXp = mission != null ? mission.rewardXp : (clampedMins * 3.8).round();
-    final baseGold = mission != null ? mission.rewardGold : (clampedMins * 2.4).round();
-    final baseDamage = mission != null ? mission.bossDamage : (clampedMins * 2.1).round();
+    // Fair Proportional Scoring: strictly 100 Study Points per full hour (60 mins).
+    // Turning the timer on for 2 mins and off only awards ~3 pts, never full 100 pts.
+    final baseXp = ((clampedMins * 100) / 60).round();
+    final baseGold = mission != null ? mission.rewardGold : (clampedMins * 2.0).round();
+    final baseDamage = mission != null ? mission.bossDamage : (clampedMins * 2.0).round();
 
-    double xpMult = 1.0 + (village.sanctumLevel - 1) * 0.12;
     double goldMult = 1.0 + (village.treasuryLevel - 1) * 0.15 + (village.darbarLevel - 1) * 0.08;
     double dmgMult = 1.0 + (village.barracksLevel - 1) * 0.18;
 
     if (member.royalTitle == 'King' || member.royalTitle == 'Queen') {
       goldMult += 0.20;
-    } else if (member.royalTitle == 'Minister') {
-      xpMult += 0.15;
     } else if (member.royalTitle == 'Sipahi') {
       dmgMult += 0.20;
     }
 
-    if (burnoutActive) {
-      xpMult *= 0.90; // Mild -10% burnout reminder when skipping breaks
-    }
-
-    final earnedXp = max(15, (baseXp * xpMult).round());
-    final earnedGold = max(10, (baseGold * goldMult).round());
-    final dealtDamage = max(12, (baseDamage * dmgMult).round());
+    final earnedXp = max(1, baseXp);
+    final earnedGold = max(2, (baseGold * goldMult).round());
+    final dealtDamage = max(2, (baseDamage * dmgMult).round());
 
     if (mission != null && !mission.isCompleted) {
       await QuestMission.db.updateRow(
@@ -1000,7 +994,7 @@ class GameEngineService {
       goldContributed: member.goldContributed + earnedGold,
       studyMinutes: member.studyMinutes + clampedMins,
       todayStudyMins: projectedTodayStudy,
-      missionsCompleted: member.missionsCompleted + 1,
+      missionsCompleted: member.missionsCompleted + (mission != null ? 1 : 0),
       hasBurnoutDebuff: burnoutActive,
       isFocusingNow: false,
       currentFocusTask: '',
@@ -1026,7 +1020,7 @@ class GameEngineService {
 
     final newXpTotal = village.xpTotal + earnedXp;
     final computedLevel = max(village.level, 1 + (newXpTotal ~/ 800));
-    final healedHp = min(village.maxHp, village.hp + 14);
+    final healedHp = min(village.maxHp, village.hp + max<int>(1, clampedMins ~/ 4));
     final nextCommonProgress = min(
       village.commonQuestTargetMins,
       village.commonQuestProgressMins + clampedMins,
@@ -1048,7 +1042,7 @@ class GameEngineService {
 
     final taskName = mission != null
         ? mission.title
-        : (customSummary.trim().isNotEmpty ? customSummary.trim() : '$clampedMins-min Focus Sprint');
+        : (customSummary.trim().isNotEmpty ? customSummary.trim() : '$clampedMins-min Focus Session');
 
     await _logEvent(
       session,
@@ -1056,7 +1050,7 @@ class GameEngineService {
       eventType: 'mission',
       actorName: member.playerName,
       headline:
-          '${member.playerName} completed "$taskName" (+$earnedXp XP, +$earnedGold Gold, -$dealtDamage Boss HP, ${nextStreak}d Streak)${burnoutActive ? " [Mild Burnout: take a short break!]" : ""}.',
+          '${member.playerName} logged ${clampedMins}m "$taskName" (+$earnedXp Study Pts @ 100/hr, -$dealtDamage Boss HP, ${nextStreak}d Streak)${burnoutActive ? " [Take a short break!]" : ""}.',
     );
 
     if (bossSlain) {
