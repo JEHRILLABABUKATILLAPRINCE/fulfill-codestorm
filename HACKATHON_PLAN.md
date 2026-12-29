@@ -41,4 +41,5 @@ Since **Serverpod** is the official platform sponsor (`serverpod.dev/events`), j
 - [x] **Step 5:** Deploy live to **Serverpod Cloud** (`fulfill-study` -> https://fulfill-study.serverpod.space/) & verify PostgreSQL migrations + public HTTPS URL
 - [x] **Step 6:** Multi-tab live SSE verification + added **Individual Scholar Profiles & Study Streaks**, **Direct Name/Profile Rename**, **Kick Out Member**, and **Live Village Chat** (`chat_message` PostgreSQL table + SSE)
 - [x] **Step 7:** Add root `README.md` with live Serverpod Cloud URLs & architecture diagram
-- [ ] **Step 8:** Create 5-slide Pitch PPT, record 60-second live Demo Video, and complete Unstop submission (before 20 January 2027)
+- [x] **Step 8:** Created 5-slide Pitch Deck ([`Fulfill_CodeStorm_Pitch_Deck.pptx`](Fulfill_CodeStorm_Pitch_Deck.pptx)) + 60-sec Demo Video Script & Unstop copy ([`PITCH_AND_DEMO_SCRIPT.md`](PITCH_AND_DEMO_SCRIPT.md))
+- [ ] **Step 9 (Final):** Record 60-second live Demo Video following the script and submit links + PPT on Unstop (before 20 January 2027)
