@@ -93,7 +93,7 @@ class GameEngineService {
       goldContributed: 0,
       studyMinutes: 0,
       missionsCompleted: 0,
-      dailyTargetMins: dailyTargetMins.clamp(15, 720),
+      dailyTargetMins: dailyTargetMins.clamp(15, 840),
       todayStudyMins: 0,
       dailyBreakBudgetMins: dailyBreakBudgetMins.clamp(15, 360),
       todayBreakMins: 0,
@@ -233,6 +233,7 @@ class GameEngineService {
       int missions,
       int streak,
       String bio,
+      String aura,
       bool focusing,
       String task,
       bool isHero,
@@ -243,10 +244,11 @@ class GameEngineService {
         crest: 'falcon',
         xp: 540,
         gold: 310,
-        mins: 145,
+        mins: 840, // 14h MAX fixed aura!
         missions: 5,
         streak: 9,
         bio: 'Algorithms & Physics • Night Owl',
+        aura: 'fire',
         focusing: true,
         task: 'Graph DP & Shortest Paths',
         isHero: false,
@@ -257,10 +259,11 @@ class GameEngineService {
         crest: 'lotus',
         xp: 510,
         gold: 290,
-        mins: 130,
+        mins: 630, // 10.5h growing Water aura!
         missions: 4,
         streak: 8,
         bio: 'Systems & Maths • Deep Work',
+        aura: 'water',
         focusing: true,
         task: 'Operating Systems Kernel Paging',
         isHero: false,
@@ -271,10 +274,11 @@ class GameEngineService {
         crest: 'elephant',
         xp: 475,
         gold: 255,
-        mins: 115,
+        mins: 480, // 8h growing Electricity aura!
         missions: 4,
         streak: 6,
         bio: 'Organic Chemistry & Calculus',
+        aura: 'electricity',
         focusing: false,
         task: '',
         isHero: false,
@@ -285,10 +289,11 @@ class GameEngineService {
         crest: avatarCrest,
         xp: 445,
         gold: 240,
-        mins: 105,
+        mins: 240, // 4h (<6h Small Fire aura — grows as you study up to 14h!)
         missions: 3,
         streak: 5,
         bio: 'PCMB & Problem Solving',
+        aura: 'fire',
         focusing: false,
         task: '',
         isHero: true,
@@ -299,10 +304,11 @@ class GameEngineService {
         crest: 'spear',
         xp: 390,
         gold: 205,
-        mins: 95,
+        mins: 390, // 6.5h growing Electricity aura
         missions: 3,
         streak: 4,
         bio: 'Mechanics & PYQ Sprints',
+        aura: 'electricity',
         focusing: false,
         task: '',
         isHero: false,
@@ -313,10 +319,11 @@ class GameEngineService {
         crest: 'sun',
         xp: 310,
         gold: 165,
-        mins: 80,
+        mins: 210, // 3.5h Small Water aura
         missions: 2,
         streak: 4,
         bio: 'DBMS & Revision Notes',
+        aura: 'water',
         focusing: true,
         task: 'DBMS B+ Tree Indexing',
         isHero: false,
@@ -327,10 +334,11 @@ class GameEngineService {
         crest: 'lion',
         xp: 240,
         gold: 130,
-        mins: 60,
+        mins: 150, // 2.5h Small Fire aura
         missions: 2,
         streak: 3,
         bio: 'Physical Chemistry',
+        aura: 'fire',
         focusing: false,
         task: '',
         isHero: false,
@@ -341,10 +349,11 @@ class GameEngineService {
         crest: 'falcon',
         xp: 160,
         gold: 95,
-        mins: 45,
+        mins: 110, // 1.8h Small Water aura
         missions: 1,
         streak: 2,
         bio: 'Biology NCERT Mastery',
+        aura: 'water',
         focusing: false,
         task: '',
         isHero: false,
@@ -355,10 +364,11 @@ class GameEngineService {
         crest: 'lotus',
         xp: 95,
         gold: 60,
-        mins: 25,
+        mins: 75, // 1.2h Small Electricity aura
         missions: 1,
         streak: 2,
         bio: 'Coordinate Geometry',
+        aura: 'electricity',
         focusing: false,
         task: '',
         isHero: false,
@@ -369,10 +379,11 @@ class GameEngineService {
         crest: 'spear',
         xp: 50,
         gold: 35,
-        mins: 15,
+        mins: 45, // 0.75h Small Fire aura
         missions: 1,
         streak: 1,
         bio: 'Starter Pomodoro Scholar',
+        aura: 'fire',
         focusing: false,
         task: '',
         isHero: false,
@@ -395,8 +406,8 @@ class GameEngineService {
           goldContributed: entry.gold,
           studyMinutes: entry.mins,
           missionsCompleted: entry.missions,
-          dailyTargetMins: 120,
-          todayStudyMins: entry.mins.clamp(0, 110),
+          dailyTargetMins: 360,
+          todayStudyMins: entry.mins.clamp(0, 840),
           dailyBreakBudgetMins: 60,
           todayBreakMins: 20,
           hasBurnoutDebuff: false,
@@ -405,6 +416,7 @@ class GameEngineService {
           isDetached: false,
           streakDays: entry.streak,
           bioTag: entry.bio,
+          auraElement: entry.aura,
           joinedAt: now.subtract(Duration(days: entry.streak)),
           lastTaskAt: now.subtract(Duration(minutes: 8 + _rng.nextInt(90))),
         ),
@@ -586,7 +598,7 @@ class GameEngineService {
       goldContributed: 0,
       studyMinutes: 0,
       missionsCompleted: 0,
-      dailyTargetMins: dailyTargetMins.clamp(15, 720),
+      dailyTargetMins: dailyTargetMins.clamp(15, 840),
       todayStudyMins: 0,
       dailyBreakBudgetMins: dailyBreakBudgetMins.clamp(15, 360),
       todayBreakMins: 0,
@@ -1062,7 +1074,7 @@ class GameEngineService {
     return buildAndBroadcastSnapshot(session, villageId);
   }
 
-  /// Updates an individual scholar's profile (Name, Gender/Royal Path, Study Bio Tag, and optional Village Name).
+  /// Updates an individual scholar's profile (Name, Gender/Royal Path, Study Bio Tag, Head Aura Element, and optional Village Name).
   static Future<VillageSnapshot> updateProfile(
     Session session, {
     required int villageId,
@@ -1071,6 +1083,7 @@ class GameEngineService {
     String? gender,
     String? bioTag,
     String? villageName,
+    String? auraElement,
   }) async {
     var village = await Village.db.findById(session, villageId);
     var member = await VillageMember.db.findById(session, memberId);
@@ -1085,6 +1098,10 @@ class GameEngineService {
     final nextBio = (bioTag == null || bioTag.trim().isEmpty)
         ? member.bioTag
         : bioTag.trim();
+    const allowedAuras = {'fire', 'water', 'electricity', 'none'};
+    final normalizedAura = auraElement != null && allowedAuras.contains(auraElement.trim().toLowerCase())
+        ? auraElement.trim().toLowerCase()
+        : member.auraElement;
     final oldName = member.playerName;
 
     member = await VillageMember.db.updateRow(
@@ -1093,6 +1110,7 @@ class GameEngineService {
         playerName: cleanName,
         gender: nextGender,
         bioTag: nextBio,
+        auraElement: normalizedAura,
       ),
     );
 
@@ -1336,7 +1354,7 @@ class GameEngineService {
     await VillageMember.db.updateRow(
       session,
       member.copyWith(
-        dailyTargetMins: dailyTargetMins.clamp(15, 720),
+        dailyTargetMins: dailyTargetMins.clamp(15, 840),
         dailyBreakBudgetMins: dailyBreakBudgetMins.clamp(15, 360),
       ),
     );

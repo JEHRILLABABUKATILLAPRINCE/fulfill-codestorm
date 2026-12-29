@@ -752,6 +752,13 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: '\'PCMB Scholar\'',
         ),
         _isp.ColumnDefinition(
+          name: 'auraElement',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'fire\'',
+        ),
+        _isp.ColumnDefinition(
           name: 'joinedAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: false,

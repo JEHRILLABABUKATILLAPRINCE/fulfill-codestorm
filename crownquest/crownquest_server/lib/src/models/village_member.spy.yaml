@@ -21,6 +21,7 @@ fields:
   isDetached: bool, default=false
   streakDays: int, default=1
   bioTag: String, default='PCMB Scholar'
+  auraElement: String, default='fire'
   joinedAt: DateTime, default=now
   lastTaskAt: DateTime, default=now
 indexes:

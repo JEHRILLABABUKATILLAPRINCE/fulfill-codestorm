@@ -299,6 +299,7 @@ class GameApiModule extends Route {
         gender: body['gender']?.toString(),
         bioTag: body['bioTag']?.toString(),
         villageName: body['villageName']?.toString(),
+        auraElement: body['auraElement']?.toString(),
       );
       return _jsonOk(_serializeSnapshot(snap));
     } catch (e) {

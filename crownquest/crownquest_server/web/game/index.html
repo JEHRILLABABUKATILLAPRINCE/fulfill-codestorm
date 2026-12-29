@@ -270,6 +270,27 @@
             <span>Town Hall Lv.<strong id="v-townhall-lv" class="text-[#f0ece1]">3</strong> • Active Warriors + Ambient Villager NPCs roaming live</span>
             <span id="v-weekly-bar-txt" class="tab-nums text-[#7bc47f]">Village Weekly Goal: 420 / 500 mins</span>
           </div>
+          <!-- Live Study-Hours Head Element Aura Bar (<6h Small -> 6-14h Growing -> 14h MAX Fixed, Removable) -->
+          <div class="px-4 py-2.5 bg-[#141a15] border-t border-[#324034]/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="font-semibold text-[#f0ece1]">Head Element Aura:</span>
+              <span id="aura-tier-status" class="text-[#d6a456] font-mono text-[11px]">🔥 Fire · Small (&lt;6h) — 4.0h / 14h MAX</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-aura="fire" class="aura-pick-btn px-2.5 py-1 rounded-lg bg-[#253026] border border-[#d6a456] text-[#f0ece1] text-[11px] font-semibold transition">
+                🔥 Fire
+              </button>
+              <button type="button" data-aura="water" class="aura-pick-btn px-2.5 py-1 rounded-lg bg-[#151b16] border border-[#324034] text-[#a6b0a4] hover:text-[#f0ece1] text-[11px] font-semibold transition">
+                💧 Water
+              </button>
+              <button type="button" data-aura="electricity" class="aura-pick-btn px-2.5 py-1 rounded-lg bg-[#151b16] border border-[#324034] text-[#a6b0a4] hover:text-[#f0ece1] text-[11px] font-semibold transition">
+                ⚡ Electricity
+              </button>
+              <button type="button" data-aura="none" class="aura-pick-btn px-2.5 py-1 rounded-lg bg-[#151b16] border border-[#324034] text-[#a6b0a4] hover:text-[#f2a69e] text-[11px] font-semibold transition">
+                ✕ Remove
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Dedicated Selected Character / House Inspector (Individual Profile Card) -->
@@ -292,6 +313,10 @@
                 <strong id="insp-streak" class="text-[#d6a456]">5 Days 🔥</strong>
               </div>
               <div class="flex justify-between">
+                <span class="text-[#a6b0a4]">Head Aura</span>
+                <strong id="insp-aura" class="text-[#d6a456]">🔥 Small (4.0h)</strong>
+              </div>
+              <div class="flex justify-between">
                 <span class="text-[#a6b0a4]">Village Level</span>
                 <strong id="insp-level">Lv. 4</strong>
               </div>
@@ -301,7 +326,7 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-[#a6b0a4]">Today's Study</span>
-                <strong id="insp-study">105 / 120 mins</strong>
+                <strong id="insp-study">240 / 360 mins</strong>
               </div>
               <div class="flex justify-between">
                 <span class="text-[#a6b0a4]">Tasks Done</span>
@@ -464,8 +489,8 @@
               </div>
               <form id="form-set-hours" class="hidden pt-2 grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] text-[#a6b0a4] mb-1">Study Goal (mins)</label>
-                  <input id="inp-set-study" type="number" value="120" min="15" max="600" class="w-full px-2.5 py-1.5 rounded bg-[#151b16] border border-[#324034] font-mono" />
+                  <label class="block text-[11px] text-[#a6b0a4] mb-1">Study Goal (mins, max 14h)</label>
+                  <input id="inp-set-study" type="number" value="360" min="15" max="840" class="w-full px-2.5 py-1.5 rounded bg-[#151b16] border border-[#324034] font-mono" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-[#a6b0a4] mb-1">Break Limit (mins)</label>
@@ -745,8 +770,8 @@
           </button>
         </div>
 
-        <!-- Direct Edit Current Profile & Village Name Form -->
-        <form id="form-edit-profile" class="pt-3 border-t border-[#324034] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end text-xs">
+        <!-- Direct Edit Current Profile, Head Element Aura & Village Name Form -->
+        <form id="form-edit-profile" class="pt-3 border-t border-[#324034] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end text-xs">
           <div>
             <label class="block text-[#a6b0a4] mb-1">Your Display Name</label>
             <input id="inp-prof-name" type="text" maxlength="32" required class="w-full px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034] focus:outline-none focus:border-[#5fa066]" />
@@ -759,6 +784,15 @@
             </select>
           </div>
           <div>
+            <label class="block text-[#a6b0a4] mb-1">Head Element Aura</label>
+            <select id="inp-prof-aura" class="w-full px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034]">
+              <option value="fire">🔥 Fire Aura</option>
+              <option value="water">💧 Water Aura</option>
+              <option value="electricity">⚡ Electricity Aura</option>
+              <option value="none">✕ Remove Aura</option>
+            </select>
+          </div>
+          <div>
             <label class="block text-[#a6b0a4] mb-1">Study Bio / Focus Tag</label>
             <input id="inp-prof-bio" type="text" maxlength="48" placeholder="e.g. JEE PCMB • Night Owl" class="w-full px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034] focus:outline-none focus:border-[#5fa066]" />
           </div>
@@ -768,6 +802,16 @@
           </div>
           <button type="submit" class="f-btn-primary py-2 px-3 text-xs">Save Profile</button>
         </form>
+
+        <div class="pt-2 space-y-1.5 text-[11px] text-[#a6b0a4]">
+          <div class="flex justify-between">
+            <span id="prof-aura-label">Head Aura Growth: &lt;6h Small → 6–14h Growing → 14h MAX Fixed</span>
+            <strong id="prof-aura-hours" class="font-mono text-[#d6a456]">4.0h / 14.0h MAX</strong>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#151b16] overflow-hidden border border-[#324034]/60">
+            <div id="prof-aura-bar" class="h-full bg-[#d6a456] transition-all" style="width:28%"></div>
+          </div>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -1012,16 +1056,16 @@
             chatEnabled: true,
           },
           members: [
-            { id: 1, name: 'Vansh Sharma', gender: 'male', post: 'King', rank: 1, bossDmg: 760, studyMins: 150, targetMins: 120, breakMins: 20, breakLimit: 60, streakDays: 9, bioTag: 'Algorithms & Physics', missionsCompleted: 5, skin: '#e8c39e', tunic: '#d6a456', focusing: true, task: 'Graph DP', detached: false },
-            { id: 2, name: 'Ananya Verma', gender: 'female', post: 'Queen', rank: 2, bossDmg: 710, studyMins: 135, targetMins: 120, breakMins: 20, breakLimit: 60, streakDays: 8, bioTag: 'Systems & Maths', missionsCompleted: 4, skin: '#f0cbb0', tunic: '#c96b59', focusing: true, task: 'OS Paging', detached: false },
-            { id: 3, name: 'Aarav Mehta', gender: 'male', post: 'Minister', rank: 3, bossDmg: 670, studyMins: 120, targetMins: 120, breakMins: 15, breakLimit: 60, streakDays: 6, bioTag: 'Organic Chem & Calculus', missionsCompleted: 4, skin: '#deb58c', tunic: '#6a9fb5', focusing: false, task: '', detached: false },
-            { id: 4, name: heroName, gender: heroGender, post: 'Sipahi', rank: 4, bossDmg: 640, studyMins: 105, targetMins: 120, breakMins: 20, breakLimit: 60, streakDays: 5, bioTag: 'PCMB & Problem Solving', missionsCompleted: 3, skin: '#eabfa0', tunic: '#6eb375', focusing: false, task: '', detached: false, isMe: true },
-            { id: 5, name: 'Kabir Nair', gender: 'male', post: 'Sipahi', rank: 5, bossDmg: 520, studyMins: 95, targetMins: 90, breakMins: 15, breakLimit: 60, streakDays: 4, bioTag: 'Mechanics & PYQs', missionsCompleted: 3, skin: '#d6a982', tunic: '#5f9466', focusing: false, task: '', detached: false },
-            { id: 6, name: 'Riya Kapoor', gender: 'female', post: 'Villager', rank: 6, bossDmg: 410, studyMins: 80, targetMins: 90, breakMins: 15, breakLimit: 60, streakDays: 4, bioTag: 'DBMS & Revision', missionsCompleted: 2, skin: '#efc8ad', tunic: '#9c7c5b', focusing: true, task: 'DBMS Trees', detached: false },
-            { id: 7, name: 'Devansh Rao', gender: 'male', post: 'Villager', rank: 7, bossDmg: 310, studyMins: 65, targetMins: 90, breakMins: 10, breakLimit: 60, streakDays: 3, bioTag: 'Physical Chemistry', missionsCompleted: 2, skin: '#dca87e', tunic: '#877259', focusing: false, task: '', detached: false },
-            { id: 8, name: 'Ishaan Joshi', gender: 'male', post: 'Villager', rank: 8, bossDmg: 220, studyMins: 45, targetMins: 90, breakMins: 10, breakLimit: 60, streakDays: 2, bioTag: 'Biology NCERT', missionsCompleted: 1, skin: '#e5ba95', tunic: '#7d8c69', focusing: false, task: '', detached: false },
-            { id: 9, name: 'Meera Iyer', gender: 'female', post: 'Villager', rank: 9, bossDmg: 140, studyMins: 30, targetMins: 90, breakMins: 10, breakLimit: 60, streakDays: 2, bioTag: 'Coordinate Geometry', missionsCompleted: 1, skin: '#f1ccb0', tunic: '#9e7f66', focusing: false, task: '', detached: false },
-            { id: 10, name: 'Rohan Das', gender: 'male', post: 'Villager', rank: 10, bossDmg: 80, studyMins: 20, targetMins: 90, breakMins: 5, breakLimit: 60, streakDays: 1, bioTag: 'Starter Scholar', missionsCompleted: 1, skin: '#d9ac86', tunic: '#7b6c57', focusing: false, task: '', detached: false },
+            { id: 1, name: 'Vansh Sharma', gender: 'male', post: 'King', rank: 1, bossDmg: 760, studyMins: 840, targetMins: 360, breakMins: 20, breakLimit: 60, streakDays: 9, bioTag: 'Algorithms & Physics', auraElement: 'fire', missionsCompleted: 5, skin: '#e8c39e', tunic: '#d6a456', focusing: true, task: 'Graph DP', detached: false },
+            { id: 2, name: 'Ananya Verma', gender: 'female', post: 'Queen', rank: 2, bossDmg: 710, studyMins: 630, targetMins: 360, breakMins: 20, breakLimit: 60, streakDays: 8, bioTag: 'Systems & Maths', auraElement: 'water', missionsCompleted: 4, skin: '#f0cbb0', tunic: '#c96b59', focusing: true, task: 'OS Paging', detached: false },
+            { id: 3, name: 'Aarav Mehta', gender: 'male', post: 'Minister', rank: 3, bossDmg: 670, studyMins: 480, targetMins: 360, breakMins: 15, breakLimit: 60, streakDays: 6, bioTag: 'Organic Chem & Calculus', auraElement: 'electricity', missionsCompleted: 4, skin: '#deb58c', tunic: '#6a9fb5', focusing: false, task: '', detached: false },
+            { id: 4, name: heroName, gender: heroGender, post: 'Sipahi', rank: 4, bossDmg: 640, studyMins: 240, targetMins: 360, breakMins: 20, breakLimit: 60, streakDays: 5, bioTag: 'PCMB & Problem Solving', auraElement: 'fire', missionsCompleted: 3, skin: '#eabfa0', tunic: '#6eb375', focusing: false, task: '', detached: false, isMe: true },
+            { id: 5, name: 'Kabir Nair', gender: 'male', post: 'Sipahi', rank: 5, bossDmg: 520, studyMins: 390, targetMins: 360, breakMins: 15, breakLimit: 60, streakDays: 4, bioTag: 'Mechanics & PYQs', auraElement: 'electricity', missionsCompleted: 3, skin: '#d6a982', tunic: '#5f9466', focusing: false, task: '', detached: false },
+            { id: 6, name: 'Riya Kapoor', gender: 'female', post: 'Villager', rank: 6, bossDmg: 410, studyMins: 210, targetMins: 360, breakMins: 15, breakLimit: 60, streakDays: 4, bioTag: 'DBMS & Revision', auraElement: 'water', missionsCompleted: 2, skin: '#efc8ad', tunic: '#9c7c5b', focusing: true, task: 'DBMS Trees', detached: false },
+            { id: 7, name: 'Devansh Rao', gender: 'male', post: 'Villager', rank: 7, bossDmg: 310, studyMins: 150, targetMins: 360, breakMins: 10, breakLimit: 60, streakDays: 3, bioTag: 'Physical Chemistry', auraElement: 'fire', missionsCompleted: 2, skin: '#dca87e', tunic: '#877259', focusing: false, task: '', detached: false },
+            { id: 8, name: 'Ishaan Joshi', gender: 'male', post: 'Villager', rank: 8, bossDmg: 220, studyMins: 110, targetMins: 360, breakMins: 10, breakLimit: 60, streakDays: 2, bioTag: 'Biology NCERT', auraElement: 'water', missionsCompleted: 1, skin: '#e5ba95', tunic: '#7d8c69', focusing: false, task: '', detached: false },
+            { id: 9, name: 'Meera Iyer', gender: 'female', post: 'Villager', rank: 9, bossDmg: 140, studyMins: 75, targetMins: 360, breakMins: 10, breakLimit: 60, streakDays: 2, bioTag: 'Coordinate Geometry', auraElement: 'electricity', missionsCompleted: 1, skin: '#f1ccb0', tunic: '#9e7f66', focusing: false, task: '', detached: false },
+            { id: 10, name: 'Rohan Das', gender: 'male', post: 'Villager', rank: 10, bossDmg: 80, studyMins: 45, targetMins: 360, breakMins: 5, breakLimit: 60, streakDays: 1, bioTag: 'Starter Scholar', auraElement: 'fire', missionsCompleted: 1, skin: '#d9ac86', tunic: '#7b6c57', focusing: false, task: '', detached: false },
           ],
           tasks: [
             { id: 1, title: 'Rotational Motion — 20 PYQs', subject: 'Physics', mins: 40, done: true },
@@ -1124,11 +1168,12 @@
           rank: m.positionRank || idx + 1,
           bossDmg: m.xp || 0,
           studyMins: m.todayStudyMins ?? m.studyMinutes ?? 0,
-          targetMins: m.dailyTargetMins || 90,
+          targetMins: m.dailyTargetMins || 360,
           breakMins: m.todayBreakMins || 0,
           breakLimit: m.dailyBreakBudgetMins || 60,
           streakDays: m.streakDays ?? 1,
           bioTag: m.bioTag || 'PCMB Scholar',
+          auraElement: m.auraElement || 'fire',
           missionsCompleted: m.missionsCompleted ?? 0,
           skin: MEMBER_SKINS[(m.id || idx) % MEMBER_SKINS.length],
           tunic: MEMBER_TUNICS[(m.id || idx) % MEMBER_TUNICS.length],
@@ -1761,9 +1806,284 @@
         ctx.restore();
       }
 
-      // CoC 2D Character with Post Gear & Walk Cycle
+      // Study-Hours Head Element Aura metadata (<6h Small -> 6-14h Growing -> 14h MAX Fixed, or Removed)
+      function getAuraMeta(member) {
+        const raw = String(member?.auraElement || 'fire').toLowerCase();
+        const element = ['fire', 'water', 'electricity', 'none'].includes(raw) ? raw : 'fire';
+        const mins = Math.max(0, Number(member?.studyMins || 0));
+        const hrs = mins / 60;
+        const cappedHrs = Math.min(14, hrs);
+        const pct = Math.min(100, Math.round((cappedHrs / 14) * 100));
+        const hrsStr = `${hrs.toFixed(1)}h`;
+
+        const styles = {
+          fire: { icon: '🔥', name: 'Fire', color: '#f59e0b', barColor: '#f59e0b' },
+          water: { icon: '💧', name: 'Water', color: '#38bdf8', barColor: '#38bdf8' },
+          electricity: { icon: '⚡', name: 'Electricity', color: '#a78bfa', barColor: '#818cf8' },
+          none: { icon: '✕', name: 'Removed', color: '#788479', barColor: '#4b5563' },
+        };
+        const st = styles[element];
+
+        if (element === 'none') {
+          return {
+            element, ...st, hrs, cappedHrs, hrsStr, pct,
+            tier: 'removed', tierShort: 'Removed', scale: 0, growth: 0, isMax: false,
+            summary: `✕ Aura Removed (${hrsStr} studied)`,
+            compact: '✕ Off',
+          };
+        }
+
+        if (hrs < 6) {
+          const smallFrac = Math.min(1, hrs / 6);
+          return {
+            element, ...st, hrs, cappedHrs, hrsStr, pct,
+            tier: 'small', tierShort: 'Small (<6h)', scale: 0.62 + smallFrac * 0.24, growth: 0, isMax: false,
+            summary: `${st.icon} ${st.name} · Small (<6h) — ${hrsStr} / 14h MAX`,
+            compact: `${st.icon} Small (${hrsStr})`,
+          };
+        }
+
+        if (hrs < 14) {
+          const growth = (hrs - 6) / 8;
+          return {
+            element, ...st, hrs, cappedHrs, hrsStr, pct,
+            tier: 'growing', tierShort: 'Growing (6–14h)', scale: 0.90 + growth * 1.05, growth, isMax: false,
+            summary: `${st.icon} ${st.name} · Growing (6–14h) — ${hrsStr} / 14h MAX`,
+            compact: `${st.icon} Growing (${hrsStr})`,
+          };
+        }
+
+        return {
+          element, ...st, hrs, cappedHrs, hrsStr, pct: 100,
+          tier: 'max', tierShort: 'MAX Fixed (14h)', scale: 2.02, growth: 1, isMax: true,
+          summary: `${st.icon} ${st.name} · MAX Fixed (14h+) — ${hrsStr}`,
+          compact: `${st.icon} MAX 14h`,
+        };
+      }
+
+      // Animated 2D Head Element Aura (Fire / Water / Electricity) scaling 0h -> 6h -> 14h MAX
+      function drawHeadElementAura(ctx, element, studyMins, t, post) {
+        const meta = getAuraMeta({ auraElement: element, studyMins });
+        if (meta.element === 'none' || meta.scale <= 0) return 0;
+
+        const s = meta.scale;
+        const g = meta.growth; // 0 below 6h, 0..1 between 6h-14h, 1 at 14h+
+        const isMax = meta.isMax;
+        const baseY = (post === 'King' || post === 'Queen') ? -24.5 : -20.5;
+
+        ctx.save();
+        ctx.translate(0, baseY);
+
+        // Ambient glow behind element
+        const glowR = 10 * s;
+        const glowGrad = ctx.createRadialGradient(0, -5 * s, 1, 0, -5 * s, glowR);
+        if (meta.element === 'fire') {
+          glowGrad.addColorStop(0, `rgba(255, 165, 52, ${0.42 + g * 0.28})`);
+          glowGrad.addColorStop(1, 'rgba(255, 90, 20, 0)');
+        } else if (meta.element === 'water') {
+          glowGrad.addColorStop(0, `rgba(56, 189, 248, ${0.38 + g * 0.28})`);
+          glowGrad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+        } else {
+          glowGrad.addColorStop(0, `rgba(125, 211, 252, ${0.42 + g * 0.3})`);
+          glowGrad.addColorStop(1, 'rgba(139, 92, 246, 0)');
+        }
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(0, -5 * s, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 14h MAX Fixed Radiant Halo Ring
+        if (isMax) {
+          ctx.save();
+          ctx.strokeStyle = meta.element === 'fire'
+            ? `rgba(255, 214, 102, ${0.65 + Math.sin(t * 6) * 0.2})`
+            : meta.element === 'water'
+            ? `rgba(125, 235, 255, ${0.65 + Math.sin(t * 5) * 0.2})`
+            : `rgba(196, 181, 253, ${0.7 + Math.sin(t * 10) * 0.2})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(0, -5.5 * s, 9.2 * s, 3.2 * s, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (meta.element === 'fire') {
+          const flick = Math.sin(t * 10) * 1.1 * s;
+          const flick2 = Math.cos(t * 13) * 0.9 * s;
+
+          // Side roaring tongues once >= 6h
+          if (g > 0.05) {
+            ctx.fillStyle = '#e8481c';
+            const sideSpread = (3.4 + g * 2.2) * s;
+            const sideH = (6.5 + g * 3.5) * s;
+            ctx.beginPath();
+            ctx.moveTo(-2.5 * s, 0);
+            ctx.quadraticCurveTo(-sideSpread - 2, -sideH * 0.5, -sideSpread + flick2 * 0.5, -sideH);
+            ctx.quadraticCurveTo(-1 * s, -sideH * 0.45, 0, 0);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(2.5 * s, 0);
+            ctx.quadraticCurveTo(sideSpread + 2, -sideH * 0.5, sideSpread - flick2 * 0.5, -sideH);
+            ctx.quadraticCurveTo(1 * s, -sideH * 0.45, 0, 0);
+            ctx.fill();
+          }
+
+          // Outer flame
+          ctx.fillStyle = '#f95d1d';
+          ctx.beginPath();
+          ctx.moveTo(-4.6 * s, 0);
+          ctx.quadraticCurveTo(-5.8 * s, -5.2 * s, flick, -11.8 * s);
+          ctx.quadraticCurveTo(5.8 * s, -5.2 * s, 4.6 * s, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // Mid flame
+          ctx.fillStyle = '#ff9f24';
+          ctx.beginPath();
+          ctx.moveTo(-3.1 * s, 0);
+          ctx.quadraticCurveTo(-3.8 * s, -3.8 * s, flick * 0.65, -8.8 * s);
+          ctx.quadraticCurveTo(3.8 * s, -3.8 * s, 3.1 * s, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // Hot white-gold core
+          ctx.fillStyle = '#fff3b0';
+          ctx.beginPath();
+          ctx.moveTo(-1.5 * s, 0);
+          ctx.quadraticCurveTo(-1.9 * s, -2.2 * s, flick * 0.3, -5.1 * s);
+          ctx.quadraticCurveTo(1.9 * s, -2.2 * s, 1.5 * s, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // Rising embers
+          const emberCount = isMax ? 5 : g > 0 ? Math.round(2 + g * 3) : 1;
+          for (let e = 0; e < emberCount; e++) {
+            const p = (t * 1.4 + e * 0.37) % 1;
+            const ex = Math.sin(t * 4 + e * 2.4) * (3.5 + g * 3) * s;
+            const ey = -2 * s - p * (12 * s);
+            ctx.fillStyle = `rgba(255, 224, 130, ${1 - p})`;
+            ctx.beginPath();
+            ctx.arc(ex, ey, (1.0 + g * 0.6) * (1 - p * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (meta.element === 'water') {
+          const sway = Math.sin(t * 5) * 0.9 * s;
+
+          // Swirling water base wave ring
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.72)';
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.ellipse(0, -1.2 * s, (5.2 + g * 2) * s, 1.8 * s, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Side wave crests when >= 6h
+          if (g > 0.05) {
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.85)';
+            const sw = (4.5 + g * 2.2) * s;
+            const sh = (6.2 + g * 2.8) * s;
+            ctx.beginPath();
+            ctx.moveTo(-2.5 * s, -0.5 * s);
+            ctx.quadraticCurveTo(-sw - 1.5, -sh * 0.6, -sw + sway, -sh);
+            ctx.quadraticCurveTo(-1 * s, -sh * 0.55, 0, -1 * s);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(2.5 * s, -0.5 * s);
+            ctx.quadraticCurveTo(sw + 1.5, -sh * 0.6, sw + sway, -sh);
+            ctx.quadraticCurveTo(1 * s, -sh * 0.55, 0, -1 * s);
+            ctx.fill();
+          }
+
+          // Main hydro droplet
+          ctx.fillStyle = '#0ea5e9';
+          ctx.beginPath();
+          ctx.moveTo(sway, -11.2 * s);
+          ctx.bezierCurveTo(5.2 * s, -5.2 * s, 4.8 * s, 0.2 * s, 0, 0.2 * s);
+          ctx.bezierCurveTo(-4.8 * s, 0.2 * s, -5.2 * s, -5.2 * s, sway, -11.2 * s);
+          ctx.closePath();
+          ctx.fill();
+
+          // Inner aqua sheen
+          ctx.fillStyle = '#67e8f9';
+          ctx.beginPath();
+          ctx.moveTo(sway * 0.6, -8.3 * s);
+          ctx.bezierCurveTo(3.0 * s, -4.4 * s, 2.8 * s, -0.8 * s, 0, -0.8 * s);
+          ctx.bezierCurveTo(-2.8 * s, -0.8 * s, -3.0 * s, -4.4 * s, sway * 0.6, -8.3 * s);
+          ctx.closePath();
+          ctx.fill();
+
+          // Crisp highlight dot
+          ctx.fillStyle = '#ecfeff';
+          ctx.beginPath();
+          ctx.arc(-1.1 * s, -4.2 * s, 1.05 * s, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Orbiting water beads
+          const drops = isMax ? 5 : g > 0 ? Math.round(2 + g * 3) : 2;
+          for (let d = 0; d < drops; d++) {
+            const ang = t * 3.2 + (d / drops) * Math.PI * 2;
+            const dx = Math.cos(ang) * (5.6 + g * 2.2) * s;
+            const dy = -4.8 * s + Math.sin(ang) * 2.4 * s;
+            ctx.fillStyle = '#bae6fd';
+            ctx.beginPath();
+            ctx.arc(dx, dy, 1.15 + g * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (meta.element === 'electricity') {
+          const pulse = 1 + Math.sin(t * 16) * 0.12;
+          const cy = -5.4 * s;
+
+          // Crackling plasma core
+          ctx.fillStyle = '#7c3aed';
+          ctx.beginPath();
+          ctx.arc(0, cy, 3.8 * s * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#38f2ff';
+          ctx.beginPath();
+          ctx.arc(0, cy, 2.5 * s * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, cy, 1.25 * s, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Jagged animated lightning bolts
+          const boltCount = isMax ? 6 : g > 0 ? Math.round(3 + g * 3) : 2;
+          const stepPhase = Math.floor(t * 14);
+          for (let b = 0; b < boltCount; b++) {
+            const baseAng = -Math.PI * 0.92 + (b / Math.max(1, boltCount - 1)) * (Math.PI * 0.84);
+            const jitter = Math.sin(stepPhase * 3.7 + b * 2.1) * 0.25;
+            const ang = baseAng + jitter;
+            const len = (6.8 + g * 3.4) * s;
+            const mx = Math.cos(ang) * (len * 0.5) + Math.sin(stepPhase + b) * 1.8 * s;
+            const my = cy + Math.sin(ang) * (len * 0.5) - Math.cos(stepPhase + b) * 1.4 * s;
+            const ex = Math.cos(ang) * len;
+            const ey = cy + Math.sin(ang) * len;
+
+            ctx.strokeStyle = b % 2 === 0 ? '#7df9ff' : '#c4b5fd';
+            ctx.lineWidth = isMax ? 1.55 : 1.25;
+            ctx.beginPath();
+            ctx.moveTo(0, cy);
+            ctx.lineTo(mx, my);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+        return Math.round(11 * s + (isMax ? 4 : 0));
+      }
+
+      // CoC 2D Character with Post Gear, Head Element Aura & Walk Cycle
       function drawCharacter2D(ctx, x, y, opts) {
-        const { skin, tunic, post, name, isMe, bob = 0, isNpc = false, isBuilder = false, focusing = false } = opts;
+        const {
+          skin, tunic, post, name, isMe, bob = 0,
+          isNpc = false, isBuilder = false, focusing = false,
+          auraElement = 'none', studyMins = 0, t = 0,
+        } = opts;
         ctx.save();
         ctx.translate(x, y + bob);
 
@@ -1838,18 +2158,25 @@
           ctx.beginPath(); ctx.arc(8, -8, 3, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Crisp member nameplate
+        // Study-Hours Head Element Aura (Fire / Water / Electricity, removable)
+        let auraLift = 0;
+        if (!isNpc) {
+          auraLift = drawHeadElementAura(ctx, auraElement, studyMins, t, post);
+        }
+
+        // Crisp member nameplate (lifted cleanly above head aura)
         if (!isNpc && name) {
           const short = name.split(' ')[0] + (isMe ? ' • You' : '');
           ctx.font = isMe ? '600 10px ui-sans-serif, system-ui, sans-serif' : '500 10px ui-sans-serif, system-ui, sans-serif';
           const w = ctx.measureText(short).width + 12;
+          const plateY = -35 - auraLift;
           ctx.fillStyle = isMe ? '#5fa066' : 'rgba(18, 24, 19, 0.88)';
           ctx.beginPath();
-          ctx.roundRect(-w / 2, -35, w, 14, 4);
+          ctx.roundRect(-w / 2, plateY, w, 14, 4);
           ctx.fill();
           ctx.fillStyle = isMe ? '#0c130d' : '#f0ece1';
           ctx.textAlign = 'center';
-          ctx.fillText(short, 0, -25);
+          ctx.fillText(short, 0, plateY + 10);
         }
 
         ctx.restore();
@@ -1991,6 +2318,9 @@
                   name: member.name,
                   isMe: member.isMe,
                   focusing: member.focusing,
+                  auraElement: member.auraElement || 'fire',
+                  studyMins: member.studyMins || 0,
+                  t,
                   bob,
                 });
 
@@ -2245,6 +2575,9 @@
               post: m.post,
               name: m.name,
               isMe: m.isMe,
+              auraElement: m.auraElement || 'fire',
+              studyMins: m.studyMins || 0,
+              t,
               bob: Math.abs(Math.sin(t * 10 + idx)) * -4,
             });
           });
@@ -2257,6 +2590,9 @@
             post: me.post,
             name: me.name,
             isMe: true,
+            auraElement: me.auraElement || 'fire',
+            studyMins: me.studyMins || 0,
+            t,
             bob: Math.sin(t * 4) * 2,
           });
           active.filter((m) => !m.isMe).slice(0, 4).forEach((ally, i) => {
@@ -2266,6 +2602,9 @@
               post: ally.post,
               name: ally.name,
               isMe: false,
+              auraElement: ally.auraElement || 'fire',
+              studyMins: ally.studyMins || 0,
+              t,
               bob: Math.sin(t * 3 + i) * 1.5,
             });
           });
@@ -2811,15 +3150,53 @@
         if (cList) cList.scrollTop = cList.scrollHeight;
       }
 
+      function setMyAuraElement(element) {
+        const clean = ['fire', 'water', 'electricity', 'none'].includes(String(element || '').toLowerCase())
+          ? String(element).toLowerCase()
+          : 'fire';
+        const me = getMe();
+        if (!me) return;
+        const labels = {
+          fire: '🔥 Fire Aura equipped!',
+          water: '💧 Water Aura equipped!',
+          electricity: '⚡ Electricity Aura equipped!',
+          none: '✕ Head Aura removed (re-enable anytime)!',
+        };
+        if (serverLive && serverSession) {
+          serverApi('/profile', {
+            villageId: serverSession.villageId,
+            memberId: serverSession.memberId,
+            playerName: me.name,
+            gender: me.gender === 'female' ? 'female' : 'male',
+            bioTag: me.bioTag || 'PCMB Scholar',
+            auraElement: clean,
+            villageName: state.village.name,
+          }).then((res) => {
+            applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+            notify(labels[clean]);
+          }).catch((err) => notify(err.message));
+          return;
+        }
+        me.auraElement = clean;
+        refreshAllDom();
+        saveState();
+        notify(labels[clean]);
+      }
+
       function renderInspector() {
         const m = state.members.find((x) => x.id === state.selectedMemberId && !x.detached) || getMe();
         if (!m) return;
         const mIsAdmin = isMemberAdmin(m);
+        const aura = getAuraMeta(m);
         $('insp-name').textContent = m.name + (m.isMe ? ' (You)' : '') + (mIsAdmin ? ' ★ Admin' : '');
         if ($('insp-bio')) $('insp-bio').textContent = m.bioTag || 'PCMB Scholar';
         $('insp-post-badge').textContent = m.post;
         $('insp-house-type').textContent = `${HOUSE_LABELS[m.post] || 'Woodland Home'} • Plot #${m.rank}`;
         if ($('insp-streak')) $('insp-streak').textContent = `${m.streakDays ?? 1} ${(m.streakDays ?? 1) === 1 ? 'Day' : 'Days'} 🔥`;
+        if ($('insp-aura')) {
+          $('insp-aura').textContent = aura.compact;
+          $('insp-aura').style.color = aura.color;
+        }
         $('insp-level').textContent = `Lv. ${calcLevel(m.bossDmg)}`;
         $('insp-dmg').textContent = `${m.bossDmg} DMG`;
         $('insp-study').textContent = `${m.studyMins} / ${m.targetMins} mins`;
@@ -2845,6 +3222,7 @@
         const v = state.village;
         const myLv = calcLevel(me.bossDmg);
         const myStreak = me.streakDays ?? 1;
+        const myAura = getAuraMeta(me);
 
         $('top-vname').textContent = v.name;
         if ($('top-my-name')) $('top-my-name').textContent = me.name;
@@ -2871,8 +3249,19 @@
         // Weekly Raid Ready Popup Bar
         $('raid-ready-bar').classList.toggle('hidden', v.weeklyDoneMins < v.weeklyGoalMins);
 
-        // View 1: Village stats
+        // View 1: Village stats & Live Head Element Aura Customizer Bar
         $('v-townhall-lv').textContent = v.townHallLv || 3;
+        if ($('aura-tier-status')) {
+          $('aura-tier-status').textContent = myAura.summary;
+          $('aura-tier-status').style.color = myAura.color;
+        }
+        document.querySelectorAll('.aura-pick-btn').forEach((btn) => {
+          const isAct = btn.dataset.aura === myAura.element;
+          const isRemove = btn.dataset.aura === 'none';
+          btn.className = isAct
+            ? `aura-pick-btn px-2.5 py-1 rounded-lg bg-[#253026] border ${isRemove ? 'border-[#8c3d35] text-[#f2a69e]' : 'border-[#d6a456] text-[#f0ece1]'} text-[11px] font-semibold transition`
+            : `aura-pick-btn px-2.5 py-1 rounded-lg bg-[#151b16] border border-[#324034] text-[#a6b0a4] ${isRemove ? 'hover:text-[#f2a69e]' : 'hover:text-[#f0ece1]'} text-[11px] font-semibold transition`;
+        });
         {
           const activeCount = state.members.filter((m) => !m.detached).length;
           const cntEl = $('th-house-count');
@@ -2969,6 +3358,7 @@
           const card = document.createElement('div');
           if (m) {
             const mAdmin = isMemberAdmin(m);
+            const mAura = getAuraMeta(m);
             const canKick = meAdmin && !m.isMe && v.mode !== 'solo' && v.maxMembers > 1;
             card.className = `f-card p-4 flex items-center justify-between gap-3 ${m.isMe ? 'border-[#5fa066]' : ''}`;
             card.innerHTML = `
@@ -2988,6 +3378,7 @@
                         : 'bg-[#253026] text-[#a6b0a4]'
                     }">${esc(m.post)}</span>
                     <span class="px-1.5 py-0.5 rounded bg-[#2b241d] border border-[#4a3d2f] text-[11px] font-mono text-[#d6a456]">${m.streakDays ?? 1}d 🔥</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[#151b16] border border-[#324034] text-[11px] font-mono" style="color:${mAura.color}">${esc(mAura.compact)}</span>
                   </div>
                   <p class="text-xs text-[#a6b0a4] mt-0.5 truncate">${esc(m.bioTag || 'PCMB Scholar')} • ${HOUSE_LABELS[m.post] || 'Village Home'} • Lv.${calcLevel(m.bossDmg)} • ${m.studyMins}m</p>
                 </div>
@@ -3164,8 +3555,25 @@
         };
         syncInput('inp-prof-name', me.name || '');
         syncInput('inp-prof-gender', me.gender === 'female' ? 'female' : 'male');
+        syncInput('inp-prof-aura', myAura.element);
         syncInput('inp-prof-bio', me.bioTag || 'PCMB Scholar');
         syncInput('inp-prof-vname', v.name || '');
+
+        if ($('prof-aura-label')) {
+          $('prof-aura-label').textContent = myAura.element === 'none'
+            ? 'Head Aura Removed — choose Fire, Water, or Electricity anytime to re-enable'
+            : `${myAura.icon} ${myAura.name} Aura · ${myAura.tierShort} (<6h Small → 6–14h Growing → 14h MAX Fixed)`;
+        }
+        if ($('prof-aura-hours')) {
+          $('prof-aura-hours').textContent = myAura.isMax
+            ? `${myAura.hrsStr} (14.0h MAX Fixed)`
+            : `${myAura.hrsStr} / 14.0h MAX`;
+          $('prof-aura-hours').style.color = myAura.color;
+        }
+        if ($('prof-aura-bar')) {
+          $('prof-aura-bar').style.width = `${myAura.element === 'none' ? 0 : myAura.pct}%`;
+          $('prof-aura-bar').style.backgroundColor = myAura.barColor;
+        }
 
         $('room-code-display').textContent = v.mode === 'solo' ? 'SOLO MODE (LOCKED)' : v.inviteCode;
         const lBox = $('room-log-list');
@@ -3186,6 +3594,9 @@
       function bindUi() {
         document.querySelectorAll('.nav-pill').forEach((btn) => {
           btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+        document.querySelectorAll('.aura-pick-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setMyAuraElement(btn.dataset.aura));
         });
 
         $('btn-goto-study').addEventListener('click', () => switchView('study'));
@@ -3208,12 +3619,13 @@
           });
         }
 
-        // Direct Profile & Name Editor (Live Serverpod Sync)
+        // Direct Profile, Head Element Aura & Name Editor (Live Serverpod Sync)
         if ($('form-edit-profile')) {
           $('form-edit-profile').addEventListener('submit', (e) => {
             e.preventDefault();
             const newName = $('inp-prof-name').value.trim();
             const newGender = $('inp-prof-gender').value;
+            const newAura = $('inp-prof-aura') ? $('inp-prof-aura').value : 'fire';
             const newBio = $('inp-prof-bio').value.trim() || 'PCMB Scholar';
             const newVName = $('inp-prof-vname').value.trim();
             if (!newName) return;
@@ -3225,22 +3637,24 @@
                 playerName: newName,
                 gender: newGender,
                 bioTag: newBio,
+                auraElement: newAura,
                 villageName: newVName,
               }).then((res) => {
                 applyServerSnapshot(res.snapshot, serverSession.memberId, false);
-                notify(`Profile updated live for ${newName}!`);
+                notify(`Profile & Head Aura updated live for ${newName}!`);
               }).catch((err) => notify(err.message));
               return;
             }
             const me = getMe();
             me.name = newName;
             me.gender = newGender;
+            me.auraElement = newAura;
             me.bioTag = newBio;
             if (newVName) state.village.name = newVName;
             recomputePosts(state, false);
             refreshAllDom();
             saveState();
-            notify(`Profile updated for ${newName}!`);
+            notify(`Profile & Head Aura updated for ${newName}!`);
           });
         }
 
@@ -3464,6 +3878,10 @@
             targetMins: 90,
             breakMins: 5,
             breakLimit: 60,
+            streakDays: 1,
+            bioTag: 'PCMB Scholar',
+            auraElement: 'fire',
+            missionsCompleted: 0,
             skin: SKIN_POOL[idx % SKIN_POOL.length],
             tunic: TUNIC_POOL[idx % TUNIC_POOL.length],
             focusing: false,
@@ -3594,7 +4012,7 @@
               chatEnabled: true,
             },
             members: [
-              { id: 1, name: pname, gender, post: 'Villager', rank: 1, bossDmg: 0, studyMins: 0, targetMins: 120, breakMins: 0, breakLimit: 60, streakDays: 1, bioTag: 'Founder • PCMB Scholar', missionsCompleted: 0, skin: '#eabfa0', tunic: '#6eb375', focusing: false, task: '', detached: false, isMe: true },
+              { id: 1, name: pname, gender, post: 'Villager', rank: 1, bossDmg: 0, studyMins: 0, targetMins: 120, breakMins: 0, breakLimit: 60, streakDays: 1, bioTag: 'Founder • PCMB Scholar', auraElement: 'fire', missionsCompleted: 0, skin: '#eabfa0', tunic: '#6eb375', focusing: false, task: '', detached: false, isMe: true },
             ],
             tasks: [
               { id: Date.now(), title: 'Complete First 30m Study Block', subject: 'Physics', mins: 30, done: false },

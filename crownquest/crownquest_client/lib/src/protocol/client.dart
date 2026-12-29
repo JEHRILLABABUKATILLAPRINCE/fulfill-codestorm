@@ -157,6 +157,7 @@ class EndpointVillage extends _isc.EndpointRef {
     String? gender,
     String? bioTag,
     String? villageName,
+    String? auraElement,
   }) => caller.callServerEndpoint<_i4xl8kd8.VillageSnapshot>(
     'village',
     'updateProfile',
@@ -167,6 +168,7 @@ class EndpointVillage extends _isc.EndpointRef {
       'gender': gender,
       'bioTag': bioTag,
       'villageName': villageName,
+      'auraElement': auraElement,
     },
   );
 

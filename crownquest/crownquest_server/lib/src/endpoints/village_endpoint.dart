@@ -136,6 +136,7 @@ class VillageEndpoint extends Endpoint {
     String? gender,
     String? bioTag,
     String? villageName,
+    String? auraElement,
   }) {
     return GameEngineService.updateProfile(
       session,
@@ -145,6 +146,7 @@ class VillageEndpoint extends Endpoint {
       gender: gender,
       bioTag: bioTag,
       villageName: villageName,
+      auraElement: auraElement,
     );
   }
 

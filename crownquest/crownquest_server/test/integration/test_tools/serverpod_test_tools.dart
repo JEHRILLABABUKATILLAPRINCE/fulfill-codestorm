@@ -508,6 +508,7 @@ class _VillageEndpoint {
     String? gender,
     String? bioTag,
     String? villageName,
+    String? auraElement,
   }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -527,6 +528,7 @@ class _VillageEndpoint {
             'gender': gender,
             'bioTag': bioTag,
             'villageName': villageName,
+            'auraElement': auraElement,
           }),
           serializationManager: _serializationManager,
         );

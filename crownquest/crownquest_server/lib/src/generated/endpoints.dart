@@ -365,6 +365,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String?>(),
               nullable: true,
             ),
+            'auraElement': _is.ParameterDescription(
+              name: 'auraElement',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -379,6 +384,7 @@ class Endpoints extends _is.EndpointDispatch {
                     gender: params['gender'],
                     bioTag: params['bioTag'],
                     villageName: params['villageName'],
+                    auraElement: params['auraElement'],
                   ),
         ),
         'kickMember': _is.MethodConnector(

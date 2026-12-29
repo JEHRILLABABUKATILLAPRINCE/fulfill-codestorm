@@ -37,6 +37,7 @@ abstract class VillageMember
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) : gender = gender ?? 'male',
@@ -57,6 +58,7 @@ abstract class VillageMember
        isDetached = isDetached ?? false,
        streakDays = streakDays ?? 1,
        bioTag = bioTag ?? 'PCMB Scholar',
+       auraElement = auraElement ?? 'fire',
        joinedAt = joinedAt ?? DateTime.now(),
        lastTaskAt = lastTaskAt ?? DateTime.now();
 
@@ -82,6 +84,7 @@ abstract class VillageMember
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) = _VillageMemberImpl;
@@ -117,6 +120,7 @@ abstract class VillageMember
           : _is.BoolJsonExtension.fromJson(jsonSerialization['isDetached']),
       streakDays: jsonSerialization['streakDays'] as int?,
       bioTag: jsonSerialization['bioTag'] as String?,
+      auraElement: jsonSerialization['auraElement'] as String?,
       joinedAt: jsonSerialization['joinedAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['joinedAt']),
@@ -173,6 +177,8 @@ abstract class VillageMember
 
   String bioTag;
 
+  String auraElement;
+
   DateTime joinedAt;
 
   DateTime lastTaskAt;
@@ -205,6 +211,7 @@ abstract class VillageMember
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   });
@@ -233,6 +240,7 @@ abstract class VillageMember
       'isDetached': isDetached,
       'streakDays': streakDays,
       'bioTag': bioTag,
+      'auraElement': auraElement,
       'joinedAt': joinedAt.toJson(),
       'lastTaskAt': lastTaskAt.toJson(),
     };
@@ -263,6 +271,7 @@ abstract class VillageMember
       'isDetached': isDetached,
       'streakDays': streakDays,
       'bioTag': bioTag,
+      'auraElement': auraElement,
       'joinedAt': joinedAt.toJson(),
       'lastTaskAt': lastTaskAt.toJson(),
     };
@@ -321,6 +330,7 @@ class _VillageMemberImpl extends VillageMember {
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) : super._(
@@ -345,6 +355,7 @@ class _VillageMemberImpl extends VillageMember {
          isDetached: isDetached,
          streakDays: streakDays,
          bioTag: bioTag,
+         auraElement: auraElement,
          joinedAt: joinedAt,
          lastTaskAt: lastTaskAt,
        );
@@ -375,6 +386,7 @@ class _VillageMemberImpl extends VillageMember {
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) {
@@ -400,6 +412,7 @@ class _VillageMemberImpl extends VillageMember {
       isDetached: isDetached ?? this.isDetached,
       streakDays: streakDays ?? this.streakDays,
       bioTag: bioTag ?? this.bioTag,
+      auraElement: auraElement ?? this.auraElement,
       joinedAt: joinedAt ?? this.joinedAt,
       lastTaskAt: lastTaskAt ?? this.lastTaskAt,
     );
@@ -507,6 +520,11 @@ class VillageMemberUpdateTable extends _is.UpdateTable<VillageMemberTable> {
 
   _is.ColumnValue<String, String> bioTag(String value) => _is.ColumnValue(
     table.bioTag,
+    value,
+  );
+
+  _is.ColumnValue<String, String> auraElement(String value) => _is.ColumnValue(
+    table.auraElement,
     value,
   );
 
@@ -625,6 +643,11 @@ class VillageMemberTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    auraElement = _is.ColumnString(
+      'auraElement',
+      this,
+      hasDefault: true,
+    );
     joinedAt = _is.ColumnDateTime(
       'joinedAt',
       this,
@@ -679,6 +702,8 @@ class VillageMemberTable extends _is.Table<int?> {
 
   late final _is.ColumnString bioTag;
 
+  late final _is.ColumnString auraElement;
+
   late final _is.ColumnDateTime joinedAt;
 
   late final _is.ColumnDateTime lastTaskAt;
@@ -706,6 +731,7 @@ class VillageMemberTable extends _is.Table<int?> {
     isDetached,
     streakDays,
     bioTag,
+    auraElement,
     joinedAt,
     lastTaskAt,
   ];

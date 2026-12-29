@@ -36,6 +36,7 @@ abstract class VillageMember
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) : gender = gender ?? 'male',
@@ -56,6 +57,7 @@ abstract class VillageMember
        isDetached = isDetached ?? false,
        streakDays = streakDays ?? 1,
        bioTag = bioTag ?? 'PCMB Scholar',
+       auraElement = auraElement ?? 'fire',
        joinedAt = joinedAt ?? DateTime.now(),
        lastTaskAt = lastTaskAt ?? DateTime.now();
 
@@ -81,6 +83,7 @@ abstract class VillageMember
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) = _VillageMemberImpl;
@@ -116,6 +119,7 @@ abstract class VillageMember
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['isDetached']),
       streakDays: jsonSerialization['streakDays'] as int?,
       bioTag: jsonSerialization['bioTag'] as String?,
+      auraElement: jsonSerialization['auraElement'] as String?,
       joinedAt: jsonSerialization['joinedAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['joinedAt']),
@@ -172,6 +176,8 @@ abstract class VillageMember
 
   String bioTag;
 
+  String auraElement;
+
   DateTime joinedAt;
 
   DateTime lastTaskAt;
@@ -201,6 +207,7 @@ abstract class VillageMember
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   });
@@ -229,6 +236,7 @@ abstract class VillageMember
       'isDetached': isDetached,
       'streakDays': streakDays,
       'bioTag': bioTag,
+      'auraElement': auraElement,
       'joinedAt': joinedAt.toJson(),
       'lastTaskAt': lastTaskAt.toJson(),
     };
@@ -259,6 +267,7 @@ abstract class VillageMember
       'isDetached': isDetached,
       'streakDays': streakDays,
       'bioTag': bioTag,
+      'auraElement': auraElement,
       'joinedAt': joinedAt.toJson(),
       'lastTaskAt': lastTaskAt.toJson(),
     };
@@ -295,6 +304,7 @@ class _VillageMemberImpl extends VillageMember {
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) : super._(
@@ -319,6 +329,7 @@ class _VillageMemberImpl extends VillageMember {
          isDetached: isDetached,
          streakDays: streakDays,
          bioTag: bioTag,
+         auraElement: auraElement,
          joinedAt: joinedAt,
          lastTaskAt: lastTaskAt,
        );
@@ -349,6 +360,7 @@ class _VillageMemberImpl extends VillageMember {
     bool? isDetached,
     int? streakDays,
     String? bioTag,
+    String? auraElement,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) {
@@ -374,6 +386,7 @@ class _VillageMemberImpl extends VillageMember {
       isDetached: isDetached ?? this.isDetached,
       streakDays: streakDays ?? this.streakDays,
       bioTag: bioTag ?? this.bioTag,
+      auraElement: auraElement ?? this.auraElement,
       joinedAt: joinedAt ?? this.joinedAt,
       lastTaskAt: lastTaskAt ?? this.lastTaskAt,
     );
