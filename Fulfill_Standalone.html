@@ -2788,25 +2788,54 @@
         }
       }
 
-      // ==================== STUDY STUDIO TIMER LOGIC ====================
+      // ==================== STUDY STUDIO TIMER (FAIR 100 PTS / HOUR) + DEEP FOCUS LOCK ====================
       const studio = {
-        mode: 'pomodoro', // pomodoro (25m) | deep (50m) | stopwatch (counts up!)
+        mode: 'pomodoro', // pomodoro (25m) | deep (50m) | hour (60m = 100 pts) | stopwatch (counts up)
         sec: 25 * 60,
+        elapsedSec: 0,       // Real seconds studied in current session (cannot fake by stopping early!)
+        unbrokenSec: 0,      // Continuous unbroken focus seconds without switching tabs
+        totalLockedMins: 0,  // Cumulative minutes studied inside current Deep Focus Lock session
+        distractions: 0,     // Tab-switch / window-leave interruptions caught by Focus Guard
         running: false,
         handle: null,
+        exitConfirmPending: false,
       };
+
+      function calcProportionalPoints(seconds) {
+        if (seconds < 60) return 0; // Must study at least 1 real minute to earn points
+        return Math.max(1, Math.round((seconds / 3600) * 100)); // Strictly 100 pts per full 60 mins!
+      }
+
+      function formatMMSS(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function modeDurationSecs(mode) {
+        if (mode === 'hour') return 60 * 60;
+        if (mode === 'deep') return 50 * 60;
+        if (mode === 'pomodoro') return 25 * 60;
+        return 0;
+      }
 
       function setStudioMode(mode) {
         stopStudioTimer();
         studio.mode = mode;
-        studio.sec = mode === 'pomodoro' ? 25 * 60 : mode === 'deep' ? 50 * 60 : 0;
+        studio.sec = modeDurationSecs(mode);
+        studio.elapsedSec = 0;
+        studio.unbrokenSec = 0;
+        studio.exitConfirmPending = false;
         drawStudioClock();
         $('st-mode-hint').textContent =
-          mode === 'deep'
-            ? 'Deep Work block grants +2 Boss Strike Points & +180 DMG'
+          mode === 'hour'
+            ? '1 Full Hour = +100 Study Points & +2 Boss Strikes (stopping early only awards actual minutes).'
+            : mode === 'deep'
+            ? '50m Deep Work = +83 Study Points & +1 Boss Strike (100 pts/hr rate).'
             : mode === 'stopwatch'
-            ? 'Open Stopwatch tracks free-flow study duration'
-            : 'Completing this block grants +1 Boss Strike Point';
+            ? 'Open Stopwatch earns 100 Study Points per full hour of real focus.'
+            : '25m Pomodoro = +42 Study Points (100 pts/hr proportional rate — no full points on 2-min stop).';
 
         document.querySelectorAll('.tmode-btn').forEach((b) => {
           const on = b.dataset.tmode === mode;
@@ -2817,33 +2846,45 @@
       }
 
       function drawStudioClock() {
-        const m = Math.floor(studio.sec / 60);
-        const s = studio.sec % 60;
-        $('st-clock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        const clk = formatMMSS(studio.sec);
+        const earned = calcProportionalPoints(studio.elapsedSec);
+        const hourlyPct = Math.min(100, Math.round(((studio.elapsedSec % 3600) / 3600) * 100));
+        const barPct = studio.elapsedSec >= 3600 ? 100 : hourlyPct;
+
+        if ($('st-clock')) $('st-clock').textContent = clk;
+        if ($('st-elapsed-live')) $('st-elapsed-live').textContent = `Elapsed: ${formatMMSS(studio.elapsedSec)}`;
+        if ($('st-earned-live')) $('st-earned-live').textContent = `+${earned} / 100 pts`;
+        if ($('st-hourly-bar')) $('st-hourly-bar').style.width = `${barPct}%`;
+
+        // Mirror live stats to Deep Focus Lock Overlay
+        if ($('zen-clock')) $('zen-clock').textContent = clk;
+        if ($('zen-pts-earned')) $('zen-pts-earned').textContent = `+${earned} / 100 pts earned`;
+        if ($('zen-pts-bar')) $('zen-pts-bar').style.width = `${barPct}%`;
+        if ($('zen-unbroken-pill')) $('zen-unbroken-pill').textContent = `Unbroken: ${formatMMSS(studio.unbrokenSec)}`;
+        if ($('zen-distract-pill')) {
+          $('zen-distract-pill').textContent = `Distractions: ${studio.distractions}`;
+          $('zen-distract-pill').className = studio.distractions > 0
+            ? 'px-2.5 py-1 rounded-md bg-[#3b1f1c] border border-[#8c3d35] text-[#f2a69e]'
+            : 'px-2.5 py-1 rounded-md bg-[#182019] border border-[#324034] text-[#7bc47f]';
+        }
+        if ($('zen-session-total')) {
+          const totalNow = studio.totalLockedMins + Math.floor(studio.elapsedSec / 60);
+          $('zen-session-total').textContent = `Total locked: ${totalNow}m`;
+        }
       }
 
-      function toggleStudioTimer() {
-        const me = getMe();
-        if (studio.running) {
-          stopStudioTimer();
-          me.focusing = false;
-          saveState();
-          if (serverLive && serverSession) {
-            serverApi('/focus', {
-              villageId: serverSession.villageId,
-              memberId: serverSession.memberId,
-              isFocusing: false,
-              taskLabel: '',
-            }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, false)).catch(() => {});
-          }
-          return;
-        }
+      function startStudioTick() {
+        if (studio.handle) clearInterval(studio.handle);
         studio.running = true;
+        const me = getMe();
         me.focusing = true;
         const activeTask = state.tasks.find((t) => !t.done);
         me.task = activeTask ? activeTask.title : 'Deep Focus Session';
-        $('btn-st-toggle').textContent = 'Pause Session';
+        if ($('btn-st-toggle')) $('btn-st-toggle').textContent = 'Pause Session';
+        if ($('btn-zen-toggle')) $('btn-zen-toggle').textContent = 'Pause Focus';
+        if ($('zen-task-label')) $('zen-task-label').textContent = me.task;
         audio.tone(440, 0.15);
+
         if (serverLive && serverSession) {
           serverApi('/focus', {
             villageId: serverSession.villageId,
@@ -2854,13 +2895,15 @@
         }
 
         studio.handle = setInterval(() => {
+          studio.elapsedSec += 1;
+          studio.unbrokenSec += 1;
           if (studio.mode === 'stopwatch') {
             studio.sec += 1;
             drawStudioClock();
           } else {
             studio.sec -= 1;
             if (studio.sec <= 0) {
-              finishStudyBlock();
+              finishStudyBlock({ autoCompleted: true });
             } else {
               drawStudioClock();
             }
@@ -2868,39 +2911,167 @@
         }, 1000);
       }
 
+      function pauseStudioTimer(reasonMsg) {
+        if (studio.handle) clearInterval(studio.handle);
+        studio.handle = null;
+        studio.running = false;
+        const me = getMe();
+        if (me) me.focusing = false;
+        if ($('btn-st-toggle')) $('btn-st-toggle').textContent = studio.elapsedSec > 0 ? 'Resume Session' : 'Start Session';
+        if ($('btn-zen-toggle')) $('btn-zen-toggle').textContent = 'Resume Focus';
+        if (reasonMsg && $('zen-guard-msg')) {
+          $('zen-guard-msg').textContent = reasonMsg;
+          $('zen-guard-msg').className = 'text-xs text-[#f2a69e] font-medium';
+        }
+        saveState();
+        if (serverLive && serverSession) {
+          serverApi('/focus', {
+            villageId: serverSession.villageId,
+            memberId: serverSession.memberId,
+            isFocusing: false,
+            taskLabel: '',
+          }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, false)).catch(() => {});
+        }
+      }
+
+      function toggleStudioTimer() {
+        if (studio.running) {
+          pauseStudioTimer('Paused — resume whenever you are ready to continue earning 100 pts/hr.');
+          return;
+        }
+        if ($('zen-guard-msg')) {
+          $('zen-guard-msg').textContent = 'Tab-Switch Guard active: leaving this tab auto-pauses the timer so every minute is genuine focus.';
+          $('zen-guard-msg').className = 'text-xs text-[#a6b0a4]';
+        }
+        startStudioTick();
+      }
+
       function stopStudioTimer() {
         if (studio.handle) clearInterval(studio.handle);
         studio.handle = null;
         studio.running = false;
-        $('btn-st-toggle').textContent = 'Start Session';
+        if ($('btn-st-toggle')) $('btn-st-toggle').textContent = 'Start Session';
+        if ($('btn-zen-toggle')) $('btn-zen-toggle').textContent = 'Start Focus';
       }
 
-      function finishStudyBlock(minsOverride) {
+      function finishStudyBlock(opts = {}) {
+        const autoCompleted = Boolean(opts && opts.autoCompleted);
+        const actualSecs = studio.elapsedSec;
         stopStudioTimer();
         const me = getMe();
         me.focusing = false;
-        const mins = minsOverride || (studio.mode === 'deep' ? 50 : studio.mode === 'stopwatch' ? Math.max(15, Math.round(studio.sec / 60)) : 25);
-        const pts = studio.mode === 'deep' ? 2 : 1;
 
-        me.studyMins += mins;
-        state.village.weeklyDoneMins += mins;
-        state.strikePoints += pts;
-        state.logs.unshift(`${me.name} completed a ${mins}m study session (+${pts} Boss Strike Point).`);
+        // Anti-cheat: if user turns timer on for < 1 min and stops, 0 points!
+        if (actualSecs < 60) {
+          setStudioMode(studio.mode);
+          notify('Study at least 1 full minute to earn points (0 pts awarded for <1m).', true);
+          return false;
+        }
 
-        setStudioMode(studio.mode);
+        // Honest proportional scoring: strictly 100 points per 60 minutes (e.g. 2 mins = +3 pts, 60 mins = +100 pts)
+        const actualMins = Math.max(1, Math.round(actualSecs / 60));
+        const earnedStudyPts = calcProportionalPoints(actualSecs);
+        const earnedStrikes = Math.floor(earnedStudyPts / 50); // +1 Boss Strike at 30m (50 pts), +2 at 60m (100 pts)
+
+        me.studyMins += actualMins;
+        me.bossDmg += earnedStudyPts;
+        state.village.weeklyDoneMins += actualMins;
+        state.strikePoints += earnedStrikes;
+        studio.totalLockedMins += actualMins;
+
+        const modeLabel = autoCompleted ? 'completed' : 'stopped early at';
+        state.logs.unshift(
+          `${me.name} ${modeLabel} ${actualMins}m study (+${earnedStudyPts} pts @ 100/hr${earnedStrikes > 0 ? `, +${earnedStrikes} Boss Strike` : ''}).`
+        );
+
         audio.playLevelUp();
         refreshAllDom();
         saveState();
-        notify(`+${pts} Boss Strike Point earned! Head to "3. Boss Raid" to attack the Boss!`);
+
+        const summaryMsg = earnedStrikes > 0
+          ? `Logged ${actualMins}m → +${earnedStudyPts} Study Pts & +${earnedStrikes} Boss Strike${earnedStrikes > 1 ? 's' : ''} (100 pts/hr)!`
+          : `Logged ${actualMins}m → +${earnedStudyPts} proportional Study Pts (100 pts/hr rate; reach 30m+ for Boss Strike).`;
+        notify(summaryMsg, !isZenLocked);
+
         if (serverLive && serverSession) {
           serverApi('/complete', {
             villageId: serverSession.villageId,
             memberId: serverSession.memberId,
-            minutesStudied: mins,
-            customSummary: `${mins}m Focus Studio Block`,
-          }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, true)).catch(() => {});
+            minutesStudied: actualMins,
+            customSummary: `${actualMins}m ${isZenLocked ? 'Deep Focus Lock' : 'Study Studio'} (+${earnedStudyPts} pts)`,
+          }).then((res) => applyServerSnapshot(res.snapshot, serverSession.memberId, !isZenLocked)).catch(() => {});
+        }
+
+        // Continuous Study Flow: if inside Deep Focus Lock and auto-completed with Continuous Flow checked, roll straight into the next block!
+        const autoFlowOn = isZenLocked && autoCompleted && $('chk-zen-autocontinue')?.checked;
+        setStudioMode(studio.mode);
+        if (autoFlowOn) {
+          if ($('zen-guard-msg')) {
+            $('zen-guard-msg').textContent = `Block complete (+${earnedStudyPts} pts)! Continuous Flow started your next session automatically.`;
+            $('zen-guard-msg').className = 'text-xs text-[#7bc47f] font-medium';
+          }
+          startStudioTick();
+        }
+        return true;
+      }
+
+      // Deep Focus Lock (Distraction-Free Overlay + Tab-Switch Guard)
+      function enterZenFocusLock() {
+        isZenLocked = true;
+        studio.distractions = 0;
+        studio.exitConfirmPending = false;
+        if (!studio.running && studio.elapsedSec === 0 && studio.mode === 'pomodoro') {
+          // Default to 1-Hour (100 pts) continuous block when launching fresh Deep Focus Lock
+          setStudioMode('hour');
+        }
+        const ov = $('zen-focus-overlay');
+        if (ov) ov.classList.remove('hidden');
+        if ($('zen-notes-pad') && $('study-notes-pad')) {
+          $('zen-notes-pad').value = $('study-notes-pad').value;
+        }
+        if ($('btn-zen-claim-exit')) $('btn-zen-claim-exit').textContent = 'Stop, Claim Earned & Exit';
+        drawStudioClock();
+        if (!studio.running) startStudioTick();
+      }
+
+      function exitZenFocusLock(claimFirst = true) {
+        if (claimFirst && studio.elapsedSec > 0 && studio.elapsedSec < 900 && !studio.exitConfirmPending) {
+          studio.exitConfirmPending = true;
+          const previewPts = calcProportionalPoints(studio.elapsedSec);
+          if ($('btn-zen-claim-exit')) {
+            $('btn-zen-claim-exit').textContent = `Confirm Early Exit (+${previewPts} pts only)`;
+          }
+          if ($('zen-guard-msg')) {
+            $('zen-guard-msg').textContent = `Stopping early only awards +${previewPts} proportional pts (not 100 pts). Click again to confirm exit, or keep studying!`;
+            $('zen-guard-msg').className = 'text-xs text-[#d6a456] font-medium';
+          }
+          return;
+        }
+        studio.exitConfirmPending = false;
+        isZenLocked = false;
+        if (claimFirst && studio.elapsedSec >= 60) {
+          finishStudyBlock({ autoCompleted: false });
+        } else {
+          pauseStudioTimer();
+          setStudioMode(studio.mode);
+        }
+        const ov = $('zen-focus-overlay');
+        if (ov) ov.classList.add('hidden');
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
         }
       }
+
+      // Tab-Switch / Distraction Detector: auto-pauses timer if user leaves tab during Deep Focus Lock
+      document.addEventListener('visibilitychange', () => {
+        if (!isZenLocked || !studio.running) return;
+        if (document.hidden) {
+          studio.distractions += 1;
+          studio.unbrokenSec = 0;
+          pauseStudioTimer(`Distraction #${studio.distractions} detected (tab switched)! Timer auto-paused — click Resume Focus to continue.`);
+          drawStudioClock();
+        }
+      });
 
       // ==================== DOM RENDERING ACROSS ALL 6 DEDICATED VIEWS ====================
       function switchView(viewName) {
