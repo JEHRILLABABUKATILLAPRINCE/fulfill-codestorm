@@ -30,6 +30,9 @@ class GameApiModule extends Route {
       ..post('/focus', _setFocus)
       ..post('/break', _logBreak)
       ..post('/plan', _updatePlan)
+      ..post('/profile', _updateProfile)
+      ..post('/kick', _kickMember)
+      ..post('/chat', _sendChat)
       ..post('/upgrade', _upgradeStructure)
       ..post('/simulate', _simulateTimeSkip);
   }
@@ -276,6 +279,57 @@ class GameApiModule extends Route {
         villageId: _toInt(body['villageId'], 0),
         memberId: _toInt(body['memberId'], 0),
         structureKey: (body['structureKey'] ?? '').toString(),
+      );
+      return _jsonOk(_serializeSnapshot(snap));
+    } catch (e) {
+      return _jsonError(e);
+    }
+  }
+
+  Future<Result> _updateProfile(Request request) async {
+    try {
+      final session = await request.session;
+      final body = await _readJson(request);
+      final snap = await GameEngineService.updateProfile(
+        session,
+        villageId: _toInt(body['villageId'], 0),
+        memberId: _toInt(body['memberId'], 0),
+        playerName: (body['playerName'] ?? '').toString(),
+        gender: body['gender']?.toString(),
+        bioTag: body['bioTag']?.toString(),
+        villageName: body['villageName']?.toString(),
+      );
+      return _jsonOk(_serializeSnapshot(snap));
+    } catch (e) {
+      return _jsonError(e);
+    }
+  }
+
+  Future<Result> _kickMember(Request request) async {
+    try {
+      final session = await request.session;
+      final body = await _readJson(request);
+      final snap = await GameEngineService.kickMember(
+        session,
+        villageId: _toInt(body['villageId'], 0),
+        actorMemberId: _toInt(body['actorMemberId'] ?? body['memberId'], 0),
+        targetMemberId: _toInt(body['targetMemberId'], 0),
+      );
+      return _jsonOk(_serializeSnapshot(snap));
+    } catch (e) {
+      return _jsonError(e);
+    }
+  }
+
+  Future<Result> _sendChat(Request request) async {
+    try {
+      final session = await request.session;
+      final body = await _readJson(request);
+      final snap = await GameEngineService.sendChatMessage(
+        session,
+        villageId: _toInt(body['villageId'], 0),
+        memberId: _toInt(body['memberId'], 0),
+        text: (body['text'] ?? '').toString(),
       );
       return _jsonOk(_serializeSnapshot(snap));
     } catch (e) {

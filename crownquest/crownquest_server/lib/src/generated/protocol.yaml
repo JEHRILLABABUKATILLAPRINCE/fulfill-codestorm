@@ -7,6 +7,9 @@ village:
   - completeStudyWork:
   - logRestBreak:
   - upgradeStructure:
+  - updateProfile:
+  - kickMember:
+  - sendChatMessage:
   - watchVillage:
 greeting:
   - hello:

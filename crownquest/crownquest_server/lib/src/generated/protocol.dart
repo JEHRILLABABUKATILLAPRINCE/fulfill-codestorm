@@ -14,6 +14,7 @@
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'activity_event.dart' as _iwse5pgb;
+import 'chat_message.dart' as _ivuncx2e;
 import 'game_exception.dart' as _iva62vub;
 import 'greetings/greeting.dart' as _izw8z7ou;
 import 'quest_mission.dart' as _is484629;
@@ -21,6 +22,7 @@ import 'village.dart' as _i4h1xuhc;
 import 'village_member.dart' as _irglb486;
 import 'village_snapshot.dart' as _i016rnhr;
 export 'activity_event.dart';
+export 'chat_message.dart';
 export 'game_exception.dart';
 export 'greetings/greeting.dart';
 export 'quest_mission.dart';
@@ -42,6 +44,7 @@ class Protocol extends _is.DatabaseSerializationManager
         this,
         types: const [
           _is.getType<_iwse5pgb.ActivityEvent>,
+          _is.getType<_ivuncx2e.ChatMessage>,
           _is.getType<_iva62vub.GameException>,
           _is.getType<_izw8z7ou.Greeting>,
           _is.getType<_is484629.QuestMission>,
@@ -49,6 +52,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_irglb486.VillageMember>,
           _is.getType<_i016rnhr.VillageSnapshot>,
           _is.getType<_iwse5pgb.ActivityEvent?>,
+          _is.getType<_ivuncx2e.ChatMessage?>,
           _is.getType<_iva62vub.GameException?>,
           _is.getType<_izw8z7ou.Greeting?>,
           _is.getType<_is484629.QuestMission?>,
@@ -58,10 +62,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_irglb486.VillageMember>>,
           _is.getType<List<_is484629.QuestMission>>,
           _is.getType<List<_iwse5pgb.ActivityEvent>>,
+          _is.getType<List<_ivuncx2e.ChatMessage>>,
         ],
         modules: const [_isp.Protocol.new],
         classNames: const [
           'ActivityEvent',
+          'ChatMessage',
           'GameException',
           'Greeting',
           'QuestMission',
@@ -137,6 +143,87 @@ class Protocol extends _is.DatabaseSerializationManager
       indexes: [
         _isp.IndexDefinition(
           indexName: 'activity_event_village_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'villageId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'chat_message',
+      dartName: 'ChatMessage',
+      schema: 'public',
+      module: 'crownquest',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'villageId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'memberId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'senderName',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'senderPost',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'Villager\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'text',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'chat_message_fk_0',
+          columns: ['villageId'],
+          referenceTable: 'village',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'chat_message_village_idx',
           tableSpace: null,
           elements: [
             _isp.IndexElementDefinition(
@@ -625,6 +712,20 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'false',
         ),
         _isp.ColumnDefinition(
+          name: 'streakDays',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
+        ),
+        _isp.ColumnDefinition(
+          name: 'bioTag',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'PCMB Scholar\'',
+        ),
+        _isp.ColumnDefinition(
           name: 'joinedAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: false,
@@ -697,6 +798,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _iwse5pgb.ActivityEvent) {
       return _iwse5pgb.ActivityEvent.fromJson(data) as T;
     }
+    if (t == _ivuncx2e.ChatMessage) {
+      return _ivuncx2e.ChatMessage.fromJson(data) as T;
+    }
     if (t == _iva62vub.GameException) {
       return _iva62vub.GameException.fromJson(data) as T;
     }
@@ -718,6 +822,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_iwse5pgb.ActivityEvent?>()) {
       return (data != null ? _iwse5pgb.ActivityEvent.fromJson(data) : null)
           as T;
+    }
+    if (t == _is.getType<_ivuncx2e.ChatMessage?>()) {
+      return (data != null ? _ivuncx2e.ChatMessage.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_iva62vub.GameException?>()) {
       return (data != null ? _iva62vub.GameException.fromJson(data) : null)
@@ -758,6 +865,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ivuncx2e.ChatMessage>) {
+      return (data as List)
+              .map((e) => deserialize<_ivuncx2e.ChatMessage>(e))
+              .toList()
+          as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
       className: rawDataClassName,
@@ -774,6 +887,7 @@ class Protocol extends _is.DatabaseSerializationManager
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _iwse5pgb.ActivityEvent => 'ActivityEvent',
+      _ivuncx2e.ChatMessage => 'ChatMessage',
       _iva62vub.GameException => 'GameException',
       _izw8z7ou.Greeting => 'Greeting',
       _is484629.QuestMission => 'QuestMission',
@@ -796,6 +910,8 @@ class Protocol extends _is.DatabaseSerializationManager
     switch (data) {
       case _iwse5pgb.ActivityEvent():
         return 'ActivityEvent';
+      case _ivuncx2e.ChatMessage():
+        return 'ChatMessage';
       case _iva62vub.GameException():
         return 'GameException';
       case _izw8z7ou.Greeting():
@@ -824,6 +940,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'ActivityEvent') {
       return deserialize<_iwse5pgb.ActivityEvent>(data['data']);
+    }
+    if (dataClassName == 'ChatMessage') {
+      return deserialize<_ivuncx2e.ChatMessage>(data['data']);
     }
     if (dataClassName == 'GameException') {
       return deserialize<_iva62vub.GameException>(data['data']);
@@ -863,6 +982,8 @@ class Protocol extends _is.DatabaseSerializationManager
     switch (t) {
       case _iwse5pgb.ActivityEvent:
         return _iwse5pgb.ActivityEvent.t;
+      case _ivuncx2e.ChatMessage:
+        return _ivuncx2e.ChatMessage.t;
       case _is484629.QuestMission:
         return _is484629.QuestMission.t;
       case _i4h1xuhc.Village:

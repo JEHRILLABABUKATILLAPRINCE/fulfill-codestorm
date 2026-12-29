@@ -20,43 +20,25 @@ Since **Serverpod** is the official platform sponsor (`serverpod.dev/events`), j
 
 ---
 
-## Top 3 Scratch Ideas (Gaming x Productivity x HealthTech)
-
-### Idea 1: **PulseQuest** — Multiplayer RPG Focus & Burnout Shield (Gaming + Productivity + HealthTech Hybrid)
-- **One-Liner:** Turn your daily study/coding work & health habits (posture, hydration, eye breaks) into a **live multiplayer co-op Boss Battle RPG**.
-- **Problem:** Students & developers do 6–8 hours of marathon screen sessions -> burnout, bad posture, eye strain, and zero motivation in boring to-do apps.
-- **How It Works:**
-  - Create or join a **Live Raid Room** (via Serverpod Real-Time Streams) with other coders/students.
-  - Complete Pomodoro focus sprints to deal **Damage** to the Boss; take verified micro-health breaks (20-20-20 eye rest, hydration log, stretch timer) to cast **Team Shield / Heal**.
-  - Skipping breaks causes **"Burnout Debuff"** (lower XP/damage) — teaching healthy productivity!
-  - **AI Quest Master:** Breaks down big goals (e.g., "Finish DSA Graphs") into bite-sized RPG quests + adaptive health nudges.
-- **Why Judges Will Love It:** Combines all 3 of your favorite domains (Gaming + Productivity + HealthTech) and showcases **live real-time multiplayer state** on Serverpod!
-
-### Idea 2: **NeuroSprint** — Gamified Cognitive & Reflex Health Arena (Gaming + HealthTech)
-- **One-Liner:** Real-time brain-health, reaction-time, and stress/fatigue tracker disguised as fast 60-second arcade mini-games.
-- **Problem:** Mental fatigue, sleep deprivation, and cognitive burnout go unnoticed until performance crashes.
-- **How It Works:**
-  - 3 fast interactive 60-second micro-games (Reflex Grid, Memory Matrix, Focus Stroop Test).
-  - Serverpod backend tracks reaction latency (ms), accuracy drift, and time-of-day fatigue curves in PostgreSQL.
-  - **Live 1v1 Brain Duel** mode using Serverpod real-time streams + **AI Readiness Score** telling you when to do deep work vs. rest.
-- **Why Judges Will Love It:** Super fun for judges to play immediately in 30 seconds on the live link, backed by real health analytics.
-
-### Idea 3: **CareGrid AI** — Smart Triage, Medication Streak & Emergency Readiness Hub (Pure HealthTech + Gamified Habits)
-- **One-Liner:** Personal & family preventive health copilot with gamified daily wellness streaks, AI symptom pre-triage, and live shareable emergency health cards.
-- **Problem:** People forget medication/vitals tracking and panic during emergencies without organized medical history.
-- **How It Works:**
-  - Gamified daily health quests (meds, sleep, hydration, vitals) with streak multipliers.
-  - AI Symptom & Lab Report Explainer (structured red-flag triage).
-  - Instant QR Emergency Card hosted live on Serverpod + real-time caregiver alert stream.
-- **Why Judges Will Love It:** High social impact + clean practical healthcare utility.
+## Finalized Project: **Fulfill** — Living Study Village & PCMB Study Studio
+- **One-Liner:** A distraction-free study workspace paired with a **10-seat Clash-style Living Study Village** powered by **Serverpod 4.2** real-time sync, PostgreSQL ORM, and automated inactivity siege rules.
+- **Problem:** Plain study timers lack social accountability, while gamified apps often feel like noisy cartoons that distract from deep study.
+- **Core Features Implemented:**
+  - **Solo & 10-Seat Squad Village:** Invite up to 9 friends via a 6-character code (`1 King`, `1 Queen` when female scholars compete, `1 Minister`, `2–3 Sipahi`, `5 Villagers`).
+  - **Dynamic Living Village & Town Hall Builder:** Houses dynamically grow for 1–10 members alongside the Grand Royal Mahal and upgradeable campus structures funded by verified study sessions.
+  - **PCMB Study Studio & Daily Break Budget:** Focus timer, individual & shared squad quests, daily study targets, and restorative break budgets to prevent burnout.
+  - **1-Day & 7-Day Inactivity Siege Engine:** Recurring Serverpod `FutureCall` (`siege_future_call.dart`) triggers siege warnings after 24h idle and detaches inactive members (or ends an abandoned village) after 7 days.
+  - **Live Real-Time Sync:** Serverpod 4.2 REST + Server-Sent Events (SSE) + WebSocket streaming (`session.messages`) synced with PostgreSQL.
 
 ---
 
 ## Step-by-Step Execution Roadmap
-- [x] **Step 0:** Workspace `/home/antigravity/codestorm` setup & hackathon rules verified
-- [ ] **Step 1:** Lock final project idea & MVP feature list
-- [ ] **Step 2:** Install Dart, Flutter & Serverpod CLI in workspace + initialize project inside `codestorm/`
-- [ ] **Step 3:** Build Serverpod Backend (YAML data models, PostgreSQL tables, Real-time streaming endpoints, AI endpoint)
-- [ ] **Step 4:** Build Interactive Frontend UI (sleek dark-mode dashboard, animations, instant Guest/Demo login for judges)
-- [ ] **Step 5:** Deploy live to **Serverpod Cloud** (get public submission URL early!)
-- [ ] **Step 6:** Final Polish, Pitch PPT, Architecture Diagram, Demo Video Script & Unstop Submission
+- [x] **Step 0:** Workspace setup & CodeStorm hackathon rules verified
+- [x] **Step 1:** Lock final project idea (**Fulfill**) & MVP feature list
+- [x] **Step 2:** Initialize Serverpod 4.2 project (`crownquest/`) with PostgreSQL `.spy.yaml` models & migrations
+- [x] **Step 3:** Build Serverpod Backend (`GameEngineService`, `VillageEndpoint`, `GameApiModule` REST + SSE, `SiegeFutureCall`, integration tests)
+- [x] **Step 4:** Build Interactive Frontend UI (Clash-style Living Village, Town Hall 1–10 builder, Grand Royal Mahal, PCMB Study Studio) & wire live Serverpod REST + SSE sync
+- [x] **Step 5:** Deploy live to **Serverpod Cloud** (`fulfill-study` -> https://fulfill-study.serverpod.space/) & verify PostgreSQL migrations + public HTTPS URL
+- [x] **Step 6:** Multi-tab live SSE verification + added **Individual Scholar Profiles & Study Streaks**, **Direct Name/Profile Rename**, **Kick Out Member**, and **Live Village Chat** (`chat_message` PostgreSQL table + SSE)
+- [x] **Step 7:** Add root `README.md` with live Serverpod Cloud URLs & architecture diagram
+- [ ] **Step 8:** Create 5-slide Pitch PPT, record 60-second live Demo Video, and complete Unstop submission (before 20 January 2027)

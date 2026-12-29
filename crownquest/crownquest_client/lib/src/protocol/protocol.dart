@@ -13,6 +13,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'activity_event.dart' as _iwse5pgb;
+import 'chat_message.dart' as _ivuncx2e;
 import 'game_exception.dart' as _iva62vub;
 import 'greetings/greeting.dart' as _izw8z7ou;
 import 'quest_mission.dart' as _is484629;
@@ -20,6 +21,7 @@ import 'village.dart' as _i4h1xuhc;
 import 'village_member.dart' as _irglb486;
 import 'village_snapshot.dart' as _i016rnhr;
 export 'activity_event.dart';
+export 'chat_message.dart';
 export 'game_exception.dart';
 export 'greetings/greeting.dart';
 export 'quest_mission.dart';
@@ -42,6 +44,7 @@ class Protocol extends _isc.SerializationManager
         this,
         types: const [
           _isc.getType<_iwse5pgb.ActivityEvent>,
+          _isc.getType<_ivuncx2e.ChatMessage>,
           _isc.getType<_iva62vub.GameException>,
           _isc.getType<_izw8z7ou.Greeting>,
           _isc.getType<_is484629.QuestMission>,
@@ -49,6 +52,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_irglb486.VillageMember>,
           _isc.getType<_i016rnhr.VillageSnapshot>,
           _isc.getType<_iwse5pgb.ActivityEvent?>,
+          _isc.getType<_ivuncx2e.ChatMessage?>,
           _isc.getType<_iva62vub.GameException?>,
           _isc.getType<_izw8z7ou.Greeting?>,
           _isc.getType<_is484629.QuestMission?>,
@@ -58,10 +62,12 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_irglb486.VillageMember>>,
           _isc.getType<List<_is484629.QuestMission>>,
           _isc.getType<List<_iwse5pgb.ActivityEvent>>,
+          _isc.getType<List<_ivuncx2e.ChatMessage>>,
         ],
         modules: const [],
         classNames: const [
           'ActivityEvent',
+          'ChatMessage',
           'GameException',
           'Greeting',
           'QuestMission',
@@ -98,6 +104,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _iwse5pgb.ActivityEvent) {
       return _iwse5pgb.ActivityEvent.fromJson(data) as T;
     }
+    if (t == _ivuncx2e.ChatMessage) {
+      return _ivuncx2e.ChatMessage.fromJson(data) as T;
+    }
     if (t == _iva62vub.GameException) {
       return _iva62vub.GameException.fromJson(data) as T;
     }
@@ -119,6 +128,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_iwse5pgb.ActivityEvent?>()) {
       return (data != null ? _iwse5pgb.ActivityEvent.fromJson(data) : null)
           as T;
+    }
+    if (t == _isc.getType<_ivuncx2e.ChatMessage?>()) {
+      return (data != null ? _ivuncx2e.ChatMessage.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_iva62vub.GameException?>()) {
       return (data != null ? _iva62vub.GameException.fromJson(data) : null)
@@ -159,12 +171,19 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ivuncx2e.ChatMessage>) {
+      return (data as List)
+              .map((e) => deserialize<_ivuncx2e.ChatMessage>(e))
+              .toList()
+          as T;
+    }
     return super.deserialize<T>(data, t);
   }
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _iwse5pgb.ActivityEvent => 'ActivityEvent',
+      _ivuncx2e.ChatMessage => 'ChatMessage',
       _iva62vub.GameException => 'GameException',
       _izw8z7ou.Greeting => 'Greeting',
       _is484629.QuestMission => 'QuestMission',
@@ -187,6 +206,8 @@ class Protocol extends _isc.SerializationManager
     switch (data) {
       case _iwse5pgb.ActivityEvent():
         return 'ActivityEvent';
+      case _ivuncx2e.ChatMessage():
+        return 'ChatMessage';
       case _iva62vub.GameException():
         return 'GameException';
       case _izw8z7ou.Greeting():
@@ -211,6 +232,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'ActivityEvent') {
       return deserialize<_iwse5pgb.ActivityEvent>(data['data']);
+    }
+    if (dataClassName == 'ChatMessage') {
+      return deserialize<_ivuncx2e.ChatMessage>(data['data']);
     }
     if (dataClassName == 'GameException') {
       return deserialize<_iva62vub.GameException>(data['data']);

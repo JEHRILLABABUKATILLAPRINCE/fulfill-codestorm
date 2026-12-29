@@ -162,7 +162,7 @@
         </div>
       </div>
 
-      <!-- 5 Dedicated Section Tabs (No Clutter!) -->
+      <!-- 6 Dedicated Section Tabs (Clean & Discoverable) -->
       <nav class="flex items-center gap-1 bg-[#1d261e] p-1 rounded-xl border border-[#324034] overflow-x-auto max-w-full" aria-label="Main Views">
         <button type="button" data-view="village" class="nav-pill active px-3 py-1.5 rounded-lg text-xs whitespace-nowrap">
           <svg class="f-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Village</span>
@@ -177,22 +177,29 @@
         <button type="button" data-view="ranks" class="nav-pill px-3 py-1.5 rounded-lg text-xs text-[#a6b0a4] hover:text-[#f0ece1] whitespace-nowrap">
           <svg class="f-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 4.5 4L12 5l4.5 6L21 7l-2 11H5Z"/></svg><span>Posts</span>
         </button>
+        <button type="button" data-view="chat" class="nav-pill px-3 py-1.5 rounded-lg text-xs text-[#a6b0a4] hover:text-[#f0ece1] whitespace-nowrap flex items-center gap-1.5">
+          <svg class="f-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span>
+          <span id="nav-chat-badge" class="hidden px-1.5 py-px rounded-full bg-[#5fa066] text-[#0e150f] font-mono text-[11px] font-bold">0</span>
+        </button>
         <button type="button" data-view="room" class="nav-pill px-3 py-1.5 rounded-lg text-xs text-[#a6b0a4] hover:text-[#f0ece1] whitespace-nowrap">
-          <svg class="f-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Progress</span>
+          <svg class="f-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5.5 8-5.5s6.5 2 8 5.5"/></svg><span>Profile &amp; Room</span>
         </button>
       </nav>
 
-      <!-- Essential Player Summary + Live Serverpod Sync Indicator -->
+      <!-- Essential Player Summary + Streak + Live Serverpod Sync Indicator -->
       <div class="hidden sm:flex items-center gap-2 shrink-0">
         <div id="serverpod-sync-pill" class="px-2.5 py-1 rounded-lg bg-[#1d261e] border border-[#324034] text-xs flex items-center gap-1.5" title="Serverpod 4.2 PostgreSQL + Live SSE Sync">
           <span id="serverpod-sync-dot" class="w-2 h-2 rounded-full bg-[#d6a456]"></span>
           <span id="serverpod-sync-text" class="text-[#a6b0a4]">Connecting…</span>
         </div>
-        <div class="px-2.5 py-1 rounded-lg bg-[#1d261e] border border-[#324034] text-xs tab-nums">
+        <button id="top-profile-btn" type="button" title="Open Your Scholar Profile &amp; Streak" class="px-2.5 py-1 rounded-lg bg-[#1d261e] hover:bg-[#253026] border border-[#324034] text-xs tab-nums flex items-center gap-1.5 transition">
+          <strong id="top-my-name" class="text-[#f0ece1] max-w-[90px] truncate">Prince</strong>
+          <span class="text-[#324034]">|</span>
+          <span class="text-[#d6a456] font-semibold" id="top-my-streak">5d Streak</span>
+          <span class="text-[#324034]">|</span>
           <span class="text-[#a6b0a4]">Lv.</span><strong id="top-my-lv">4</strong>
-          <span class="mx-1 text-[#324034]">|</span>
           <strong id="top-my-post" class="text-[#7bc47f]">Sipahi</strong>
-        </div>
+        </button>
       </div>
     </div>
   </header>
@@ -220,10 +227,16 @@
       <div class="f-hero px-6 py-6 sm:px-8 flex flex-wrap items-end justify-between gap-5">
         <div class="max-w-md">
           <p class="f-eyebrow" id="hero-date">Today</p>
-          <h2 class="text-[26px] leading-tight mt-1 text-[#f3efe4]" id="hero-greet">Good evening, Prince.</h2>
+          <div class="flex flex-wrap items-center gap-2.5 mt-1">
+            <h2 class="text-[26px] leading-tight text-[#f3efe4]" id="hero-greet">Good evening, Prince.</h2>
+            <button id="btn-hero-edit-profile" type="button" class="px-2.5 py-1 rounded-lg bg-[#253026]/90 hover:bg-[#324034] border border-[#4a5c4c] text-[11px] font-medium text-[#d6a456] transition">
+              Edit Name &amp; Profile
+            </button>
+          </div>
           <p class="text-[13px] text-[#b9c2b6] mt-1.5" id="hero-line">One focused block at a time — your village grows with you.</p>
         </div>
-        <div class="flex gap-6 tab-nums">
+        <div class="flex flex-wrap gap-6 tab-nums">
+          <div><p class="f-eyebrow">Streak</p><p class="text-xl text-[#d6a456] font-bold mt-0.5" id="hero-streak">5d 🔥</p></div>
           <div><p class="f-eyebrow">Studied</p><p class="text-xl text-[#f3efe4] mt-0.5" id="hero-mins">0m</p></div>
           <div><p class="f-eyebrow">Tasks</p><p class="text-xl text-[#f3efe4] mt-0.5" id="hero-tasks">0/0</p></div>
           <div><p class="f-eyebrow">Week goal</p><p class="text-xl text-[#7bc47f] mt-0.5" id="hero-week">0%</p></div>
@@ -233,12 +246,15 @@
         <div>
           <h1 class="text-lg font-bold tracking-tight">Living Study Village</h1>
           <p class="text-xs text-[#a6b0a4]">
-            Click any house or walking character to inspect their Post, dedicated home, and Boss Damage level.
+            Click any house or walking character to inspect their Scholar Profile, Streak, Post, or manage residents.
           </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button id="btn-goto-study" type="button" class="f-btn-primary px-3.5 py-2 text-xs">
             + Start Study Session
+          </button>
+          <button id="btn-goto-chat" type="button" class="f-btn-ghost px-3.5 py-2 text-xs">
+            Village Chat
           </button>
           <button id="btn-trigger-village-raid" type="button" class="f-btn-timber px-3.5 py-2 text-xs">
             Watch Village Boss Attack
@@ -256,20 +272,25 @@
           </div>
         </div>
 
-        <!-- Dedicated Selected Character / House Inspector -->
+        <!-- Dedicated Selected Character / House Inspector (Individual Profile Card) -->
         <div class="lg:col-span-3 space-y-4">
           <div class="f-card p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs uppercase tracking-wider text-[#a6b0a4]">Selected Home &amp; Resident</span>
+              <span class="text-xs uppercase tracking-wider text-[#a6b0a4]">Scholar Profile</span>
               <span id="insp-post-badge" class="px-2 py-0.5 rounded bg-[#253026] border border-[#324034] text-xs font-semibold text-[#7bc47f]">
                 Sipahi
               </span>
             </div>
             <div>
               <h2 id="insp-name" class="text-base font-bold">Prince (You)</h2>
+              <p id="insp-bio" class="text-[11px] text-[#a6b0a4] mt-0.5">PCMB &amp; Problem Solving</p>
               <p id="insp-house-type" class="text-xs text-[#d6a456] mt-0.5">Stone Guard Quarters • Plot #4</p>
             </div>
             <div class="p-3 rounded-lg bg-[#151b16] border border-[#324034] space-y-2 text-xs tab-nums">
+              <div class="flex justify-between">
+                <span class="text-[#a6b0a4]">Study Streak</span>
+                <strong id="insp-streak" class="text-[#d6a456]">5 Days 🔥</strong>
+              </div>
               <div class="flex justify-between">
                 <span class="text-[#a6b0a4]">Village Level</span>
                 <strong id="insp-level">Lv. 4</strong>
@@ -283,9 +304,21 @@
                 <strong id="insp-study">105 / 120 mins</strong>
               </div>
               <div class="flex justify-between">
+                <span class="text-[#a6b0a4]">Tasks Done</span>
+                <strong id="insp-missions">3 Missions</strong>
+              </div>
+              <div class="flex justify-between">
                 <span class="text-[#a6b0a4]">Status</span>
                 <strong id="insp-status" class="text-[#7bc47f]">At Guard House</strong>
               </div>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-insp-edit-me" type="button" class="flex-1 f-btn-ghost py-1.5 px-2.5 text-xs">
+                Edit My Profile
+              </button>
+              <button id="btn-insp-kick" type="button" class="hidden flex-1 py-1.5 px-2.5 rounded-lg bg-[#3b1f1c] hover:bg-[#522723] border border-[#8c3d35] text-[#f2a69e] text-xs font-semibold transition">
+                Kick Out
+              </button>
             </div>
             <p class="text-xs text-[#a6b0a4] leading-relaxed">
               Higher study consistency &amp; Boss damage upgrades your Post from <strong>Villager Cottage</strong> → <strong>Sipahi Quarters</strong> → <strong>Minister Villa</strong> → <strong>King / Queen Manor</strong>!
@@ -558,9 +591,130 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 5: ROOM SETUP (SOLO / 10-PLAYER) & INACTIVITY RULES            -->
+    <!-- VIEW 5: LIVE VILLAGE CHAT (REAL-TIME SERVERPOD SSE COMMUNICATION)   -->
+    <!-- =================================================================== -->
+    <section id="view-chat" class="view-pane hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">Village Study Lounge — Live Chat</h1>
+          <p class="text-xs text-[#a6b0a4]">
+            Coordinate Pomodoro sprints, ask subject doubts, and cheer your squad live via Serverpod 4.2 SSE + PostgreSQL.
+          </p>
+        </div>
+        <span id="chat-online-pill" class="px-3 py-1.5 rounded-lg bg-[#1d261e] border border-[#324034] text-xs font-mono text-[#7bc47f]">
+          10 Residents Connected
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Main Chat Feed + Composer -->
+        <div class="lg:col-span-8 f-card flex flex-col overflow-hidden" style="min-height: 470px;">
+          <div class="px-4 py-3 bg-[#182019] border-b border-[#324034] flex items-center justify-between text-xs">
+            <span class="font-semibold text-[#f0ece1]">#village-hall</span>
+            <span class="text-[#a6b0a4]" id="chat-room-label">Invite Code: GRN84K</span>
+          </div>
+
+          <div id="chat-messages-list" class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[360px]"></div>
+
+          <div class="px-4 py-2.5 bg-[#161d17] border-t border-[#324034]/70 flex flex-wrap gap-1.5">
+            <button type="button" data-quick-chat="Starting a 25m Pomodoro block now — join me!" class="chat-quick-btn px-2.5 py-1 rounded-md bg-[#1d261e] hover:bg-[#253026] border border-[#324034] text-[11px] text-[#a6b0a4] hover:text-[#f0ece1]">
+              Starting 25m Focus
+            </button>
+            <button type="button" data-quick-chat="Finished my target! Ready for Boss Raid strike!" class="chat-quick-btn px-2.5 py-1 rounded-md bg-[#1d261e] hover:bg-[#253026] border border-[#324034] text-[11px] text-[#a6b0a4] hover:text-[#f0ece1]">
+              Task Done!
+            </button>
+            <button type="button" data-quick-chat="Taking a 10m break, back soon to protect the streak!" class="chat-quick-btn px-2.5 py-1 rounded-md bg-[#1d261e] hover:bg-[#253026] border border-[#324034] text-[11px] text-[#a6b0a4] hover:text-[#f0ece1]">
+              Taking 10m Break
+            </button>
+            <button type="button" data-quick-chat="Keep studying guys, don't let anyone go idle!" class="chat-quick-btn px-2.5 py-1 rounded-md bg-[#1d261e] hover:bg-[#253026] border border-[#324034] text-[11px] text-[#a6b0a4] hover:text-[#f0ece1]">
+              Keep Streak Alive
+            </button>
+          </div>
+
+          <form id="form-chat-send" class="p-3 bg-[#182019] border-t border-[#324034] flex gap-2">
+            <input id="inp-chat-text" type="text" maxlength="280" placeholder="Send a message to your Village squad..." required
+              class="flex-1 px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034] text-xs focus:outline-none focus:border-[#5fa066]" />
+            <button type="submit" class="f-btn-primary px-4 py-2 text-xs shrink-0">Send</button>
+          </form>
+        </div>
+
+        <!-- Squad Roster Sidebar with Streaks & Quick Kick -->
+        <div class="lg:col-span-4 f-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Squad Streaks &amp; Presence</h2>
+            <span class="f-eyebrow">Live Roster</span>
+          </div>
+          <div id="chat-roster-list" class="space-y-2 max-h-[410px] overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 6: INDIVIDUAL PROFILE & STREAK + ROOM SETUP & INACTIVITY RULES -->
     <!-- =================================================================== -->
     <section id="view-room" class="view-pane hidden space-y-5">
+      <!-- Top Full-Width Individual Scholar Profile & Streak Dashboard -->
+      <div class="f-card p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="prof-avatar-badge" class="w-12 h-12 rounded-xl bg-[#253026] border border-[#5fa066] flex items-center justify-center font-bold text-lg text-[#d6a456]">
+              P
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="prof-display-name" class="text-lg font-bold">Prince</h2>
+                <span id="prof-post-badge" class="px-2 py-0.5 rounded bg-[#253026] border border-[#324034] text-xs font-semibold text-[#7bc47f]">Sipahi</span>
+                <span id="prof-streak-pill" class="px-2.5 py-0.5 rounded-full bg-[#2b241d] border border-[#5e4b34] text-xs font-bold text-[#d6a456]">5 Day Streak 🔥</span>
+              </div>
+              <p id="prof-bio-display" class="text-xs text-[#a6b0a4] mt-0.5">PCMB &amp; Problem Solving • Stone Guard Quarters</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-3 text-center tab-nums">
+            <div class="px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034]">
+              <span class="block text-[10px] uppercase tracking-wider text-[#a6b0a4]">Streak</span>
+              <strong id="prof-stat-streak" class="text-sm text-[#d6a456]">5d</strong>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034]">
+              <span class="block text-[10px] uppercase tracking-wider text-[#a6b0a4]">Study</span>
+              <strong id="prof-stat-mins" class="text-sm text-[#f0ece1]">105m</strong>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034]">
+              <span class="block text-[10px] uppercase tracking-wider text-[#a6b0a4]">Tasks</span>
+              <strong id="prof-stat-missions" class="text-sm text-[#7bc47f]">3</strong>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034]">
+              <span class="block text-[10px] uppercase tracking-wider text-[#a6b0a4]">Boss DMG</span>
+              <strong id="prof-stat-dmg" class="text-sm text-[#d6a456]">640</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct Edit Current Profile & Village Name Form -->
+        <form id="form-edit-profile" class="pt-3 border-t border-[#324034] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end text-xs">
+          <div>
+            <label class="block text-[#a6b0a4] mb-1">Your Display Name</label>
+            <input id="inp-prof-name" type="text" maxlength="32" required class="w-full px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034] focus:outline-none focus:border-[#5fa066]" />
+          </div>
+          <div>
+            <label class="block text-[#a6b0a4] mb-1">Gender / Royal Path</label>
+            <select id="inp-prof-gender" class="w-full px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034]">
+              <option value="male">Male (King Path)</option>
+              <option value="female">Female (Queen Path)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[#a6b0a4] mb-1">Study Bio / Focus Tag</label>
+            <input id="inp-prof-bio" type="text" maxlength="48" placeholder="e.g. JEE PCMB • Night Owl" class="w-full px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034] focus:outline-none focus:border-[#5fa066]" />
+          </div>
+          <div>
+            <label class="block text-[#a6b0a4] mb-1">Current Village Name</label>
+            <input id="inp-prof-vname" type="text" maxlength="40" class="w-full px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034] focus:outline-none focus:border-[#5fa066]" />
+          </div>
+          <button type="submit" class="f-btn-primary py-2 px-3 text-xs">Save Profile</button>
+        </form>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Create / Switch Solo vs 10-Member Village -->
         <div class="f-card p-5 space-y-4">
@@ -632,9 +786,9 @@
           <div class="f-card-warm p-5 space-y-3 text-xs">
             <h2 class="text-base font-bold text-[#f0ece1]">Conflict Zone Accountability Rules</h2>
             <ul class="space-y-1.5 text-[#f0ece1]/85 list-disc pl-4 leading-relaxed">
-              <li><strong>Daily Study = Boss Strikes &amp; Level Up:</strong> Every completed task deals Boss damage and upgrades your house &amp; Village Level.</li>
+              <li><strong>Daily Study = Streak &amp; Boss Strikes:</strong> Completing study targets extends your individual day streak, deals Boss damage, and upgrades your house.</li>
               <li><strong>1 Day Inactive:</strong> Boss attacks the outer timber fence (Warning state).</li>
-              <li><strong>7 Days Inactive:</strong> Inactive member is detached from their Village house; if everyone stops for 7 days, the Boss ends the Village.</li>
+              <li><strong>7 Days Inactive:</strong> Inactive member's streak resets &amp; they detach from their Village house; if everyone stops for 7 days, the Boss ends the Village.</li>
             </ul>
             <div class="pt-2 flex flex-wrap gap-2">
               <button id="btn-test-1d" type="button" class="f-btn-ghost px-3 py-1.5 text-xs">Simulate 1-Day Idle</button>
@@ -791,16 +945,16 @@
             status: 'active',
           },
           members: [
-            { id: 1, name: 'Vansh Sharma', gender: 'male', post: 'King', rank: 1, bossDmg: 760, studyMins: 150, targetMins: 120, breakMins: 20, breakLimit: 60, skin: '#e8c39e', tunic: '#d6a456', focusing: true, task: 'Graph DP', detached: false },
-            { id: 2, name: 'Ananya Verma', gender: 'female', post: 'Queen', rank: 2, bossDmg: 710, studyMins: 135, targetMins: 120, breakMins: 20, breakLimit: 60, skin: '#f0cbb0', tunic: '#c96b59', focusing: true, task: 'OS Paging', detached: false },
-            { id: 3, name: 'Aarav Mehta', gender: 'male', post: 'Minister', rank: 3, bossDmg: 670, studyMins: 120, targetMins: 120, breakMins: 15, breakLimit: 60, skin: '#deb58c', tunic: '#6a9fb5', focusing: false, task: '', detached: false },
-            { id: 4, name: heroName, gender: heroGender, post: 'Sipahi', rank: 4, bossDmg: 640, studyMins: 105, targetMins: 120, breakMins: 20, breakLimit: 60, skin: '#eabfa0', tunic: '#6eb375', focusing: false, task: '', detached: false, isMe: true },
-            { id: 5, name: 'Kabir Nair', gender: 'male', post: 'Sipahi', rank: 5, bossDmg: 520, studyMins: 95, targetMins: 90, breakMins: 15, breakLimit: 60, skin: '#d6a982', tunic: '#5f9466', focusing: false, task: '', detached: false },
-            { id: 6, name: 'Riya Kapoor', gender: 'female', post: 'Villager', rank: 6, bossDmg: 410, studyMins: 80, targetMins: 90, breakMins: 15, breakLimit: 60, skin: '#efc8ad', tunic: '#9c7c5b', focusing: true, task: 'DBMS Trees', detached: false },
-            { id: 7, name: 'Devansh Rao', gender: 'male', post: 'Villager', rank: 7, bossDmg: 310, studyMins: 65, targetMins: 90, breakMins: 10, breakLimit: 60, skin: '#dca87e', tunic: '#877259', focusing: false, task: '', detached: false },
-            { id: 8, name: 'Ishaan Joshi', gender: 'male', post: 'Villager', rank: 8, bossDmg: 220, studyMins: 45, targetMins: 90, breakMins: 10, breakLimit: 60, skin: '#e5ba95', tunic: '#7d8c69', focusing: false, task: '', detached: false },
-            { id: 9, name: 'Meera Iyer', gender: 'female', post: 'Villager', rank: 9, bossDmg: 140, studyMins: 30, targetMins: 90, breakMins: 10, breakLimit: 60, skin: '#f1ccb0', tunic: '#9e7f66', focusing: false, task: '', detached: false },
-            { id: 10, name: 'Rohan Das', gender: 'male', post: 'Villager', rank: 10, bossDmg: 80, studyMins: 20, targetMins: 90, breakMins: 5, breakLimit: 60, skin: '#d9ac86', tunic: '#7b6c57', focusing: false, task: '', detached: false },
+            { id: 1, name: 'Vansh Sharma', gender: 'male', post: 'King', rank: 1, bossDmg: 760, studyMins: 150, targetMins: 120, breakMins: 20, breakLimit: 60, streakDays: 9, bioTag: 'Algorithms & Physics', missionsCompleted: 5, skin: '#e8c39e', tunic: '#d6a456', focusing: true, task: 'Graph DP', detached: false },
+            { id: 2, name: 'Ananya Verma', gender: 'female', post: 'Queen', rank: 2, bossDmg: 710, studyMins: 135, targetMins: 120, breakMins: 20, breakLimit: 60, streakDays: 8, bioTag: 'Systems & Maths', missionsCompleted: 4, skin: '#f0cbb0', tunic: '#c96b59', focusing: true, task: 'OS Paging', detached: false },
+            { id: 3, name: 'Aarav Mehta', gender: 'male', post: 'Minister', rank: 3, bossDmg: 670, studyMins: 120, targetMins: 120, breakMins: 15, breakLimit: 60, streakDays: 6, bioTag: 'Organic Chem & Calculus', missionsCompleted: 4, skin: '#deb58c', tunic: '#6a9fb5', focusing: false, task: '', detached: false },
+            { id: 4, name: heroName, gender: heroGender, post: 'Sipahi', rank: 4, bossDmg: 640, studyMins: 105, targetMins: 120, breakMins: 20, breakLimit: 60, streakDays: 5, bioTag: 'PCMB & Problem Solving', missionsCompleted: 3, skin: '#eabfa0', tunic: '#6eb375', focusing: false, task: '', detached: false, isMe: true },
+            { id: 5, name: 'Kabir Nair', gender: 'male', post: 'Sipahi', rank: 5, bossDmg: 520, studyMins: 95, targetMins: 90, breakMins: 15, breakLimit: 60, streakDays: 4, bioTag: 'Mechanics & PYQs', missionsCompleted: 3, skin: '#d6a982', tunic: '#5f9466', focusing: false, task: '', detached: false },
+            { id: 6, name: 'Riya Kapoor', gender: 'female', post: 'Villager', rank: 6, bossDmg: 410, studyMins: 80, targetMins: 90, breakMins: 15, breakLimit: 60, streakDays: 4, bioTag: 'DBMS & Revision', missionsCompleted: 2, skin: '#efc8ad', tunic: '#9c7c5b', focusing: true, task: 'DBMS Trees', detached: false },
+            { id: 7, name: 'Devansh Rao', gender: 'male', post: 'Villager', rank: 7, bossDmg: 310, studyMins: 65, targetMins: 90, breakMins: 10, breakLimit: 60, streakDays: 3, bioTag: 'Physical Chemistry', missionsCompleted: 2, skin: '#dca87e', tunic: '#877259', focusing: false, task: '', detached: false },
+            { id: 8, name: 'Ishaan Joshi', gender: 'male', post: 'Villager', rank: 8, bossDmg: 220, studyMins: 45, targetMins: 90, breakMins: 10, breakLimit: 60, streakDays: 2, bioTag: 'Biology NCERT', missionsCompleted: 1, skin: '#e5ba95', tunic: '#7d8c69', focusing: false, task: '', detached: false },
+            { id: 9, name: 'Meera Iyer', gender: 'female', post: 'Villager', rank: 9, bossDmg: 140, studyMins: 30, targetMins: 90, breakMins: 10, breakLimit: 60, streakDays: 2, bioTag: 'Coordinate Geometry', missionsCompleted: 1, skin: '#f1ccb0', tunic: '#9e7f66', focusing: false, task: '', detached: false },
+            { id: 10, name: 'Rohan Das', gender: 'male', post: 'Villager', rank: 10, bossDmg: 80, studyMins: 20, targetMins: 90, breakMins: 5, breakLimit: 60, streakDays: 1, bioTag: 'Starter Scholar', missionsCompleted: 1, skin: '#d9ac86', tunic: '#7b6c57', focusing: false, task: '', detached: false },
           ],
           tasks: [
             { id: 1, title: 'Rotational Motion — 20 PYQs', subject: 'Physics', mins: 40, done: true },
@@ -811,6 +965,10 @@
           logs: [
             'Vansh Sharma leads as King (760 Boss DMG); Ananya Verma holds Queen (710 DMG).',
             `${heroName} is at #4 Sipahi (640 DMG) — 1 Boss Strike away from Minister, 2 Strikes from King!`,
+          ],
+          chats: [
+            { id: 1, memberId: 1, senderName: 'Vansh Sharma', senderPost: 'King', text: '9-day streak alive! Starting 50m Graph DP block.', createdAt: new Date(Date.now() - 12 * 60000).toISOString() },
+            { id: 2, memberId: 2, senderName: 'Ananya Verma', senderPost: 'Queen', text: 'OS notes wrapped up — let us clear the weekly goal!', createdAt: new Date(Date.now() - 6 * 60000).toISOString() },
           ],
         };
         recomputePosts(st, false);
@@ -825,6 +983,8 @@
       if (!state || !state.village || !Array.isArray(state.members)) {
         state = buildDefault10Village('Prince', 'male');
       }
+      if (!Array.isArray(state.chats)) state.chats = [];
+      let unreadChatCount = 0;
 
       function saveState() {
         try {
@@ -886,6 +1046,7 @@
         const prevMe = state && Array.isArray(state.members) ? state.members.find((m) => m.isMe) : null;
         const prevPost = prevMe ? prevMe.post : null;
         const prevCount = state && Array.isArray(state.members) ? state.members.filter((m) => !m.detached).length : 0;
+        const prevLastChatId = state && Array.isArray(state.chats) && state.chats.length ? state.chats[state.chats.length - 1].id : 0;
 
         const targetMyId = myMemberId || (serverSession && serverSession.memberId) || (prevMe && prevMe.id) || null;
         const mappedMembers = (snap.members || []).map((m, idx) => ({
@@ -899,6 +1060,9 @@
           targetMins: m.dailyTargetMins || 90,
           breakMins: m.todayBreakMins || 0,
           breakLimit: m.dailyBreakBudgetMins || 60,
+          streakDays: m.streakDays ?? 1,
+          bioTag: m.bioTag || 'PCMB Scholar',
+          missionsCompleted: m.missionsCompleted ?? 0,
           skin: MEMBER_SKINS[(m.id || idx) % MEMBER_SKINS.length],
           tunic: MEMBER_TUNICS[(m.id || idx) % MEMBER_TUNICS.length],
           focusing: !!m.isFocusingNow,
@@ -920,6 +1084,14 @@
         }));
 
         const mappedLogs = (snap.events || []).map((ev) => ev.headline);
+        const mappedChats = (snap.chats || []).map((c) => ({
+          id: c.id,
+          memberId: c.memberId,
+          senderName: c.senderName,
+          senderPost: c.senderPost || 'Villager',
+          text: c.text,
+          createdAt: c.createdAt,
+        }));
 
         state.village = {
           id: v.id,
@@ -939,10 +1111,21 @@
         state.members = mappedMembers;
         if (mappedTasks.length) state.tasks = mappedTasks;
         if (mappedLogs.length) state.logs = mappedLogs;
+        state.chats = mappedChats;
 
         const meNow = getMe();
-        if (!state.members.some((m) => m.id === state.selectedMemberId) && meNow) {
+        if (!state.members.some((m) => m.id === state.selectedMemberId && !m.detached) && meNow) {
           state.selectedMemberId = meNow.id;
+        }
+
+        if (announce && mappedChats.length) {
+          const newest = mappedChats[mappedChats.length - 1];
+          if (newest.id > prevLastChatId && prevLastChatId > 0 && state.currentView !== 'chat') {
+            unreadChatCount += 1;
+            if (!meNow || newest.memberId !== meNow.id) {
+              notify(`💬 ${newest.senderName}: ${newest.text.slice(0, 60)}`);
+            }
+          }
         }
 
         const newCount = mappedMembers.filter((m) => !m.detached).length;
@@ -2222,52 +2405,156 @@
         }
       }
 
-      // ==================== DOM RENDERING ACROSS ALL 5 DEDICATED VIEWS ====================
+      // ==================== DOM RENDERING ACROSS ALL 6 DEDICATED VIEWS ====================
       function switchView(viewName) {
-        state.currentView = viewName;
-        ['village', 'study', 'boss', 'ranks', 'room'].forEach((v) => {
-          $(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const validViews = ['village', 'study', 'boss', 'ranks', 'chat', 'room'];
+        const target = validViews.includes(viewName) ? viewName : 'village';
+        state.currentView = target;
+        validViews.forEach((v) => {
+          const pane = $(`view-${v}`);
+          if (pane) pane.classList.toggle('hidden', v !== target);
         });
         document.querySelectorAll('.nav-pill').forEach((btn) => {
-          const active = btn.dataset.view === viewName;
+          const active = btn.dataset.view === target;
           btn.classList.toggle('active', active);
           if (!active) btn.classList.add('text-[#a6b0a4]');
           else btn.classList.remove('text-[#a6b0a4]');
         });
+        if (target === 'chat') {
+          unreadChatCount = 0;
+          updateChatBadge();
+          const cList = $('chat-messages-list');
+          if (cList) setTimeout(() => { cList.scrollTop = cList.scrollHeight; }, 30);
+        }
         saveState();
       }
 
+      function updateChatBadge() {
+        const badge = $('nav-chat-badge');
+        if (!badge) return;
+        badge.textContent = unreadChatCount;
+        badge.classList.toggle('hidden', unreadChatCount <= 0);
+      }
+
+      function formatChatTime(iso) {
+        if (!iso) return 'now';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return 'now';
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function kickResident(targetId) {
+        const target = state.members.find((m) => m.id === targetId && !m.detached);
+        if (!target) return;
+        if (target.isMe) return notify('You cannot kick yourself out of your Village.');
+        if (state.village.mode === 'solo' || state.village.maxMembers <= 1) {
+          return notify('Kick Out is only available in Multiplayer Villages.');
+        }
+        if (serverLive && serverSession) {
+          serverApi('/kick', {
+            villageId: serverSession.villageId,
+            actorMemberId: serverSession.memberId,
+            targetMemberId: target.id,
+          }).then((res) => {
+            applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+            notify(`Kicked ${target.name} out of the Village — 1 house plot opened!`);
+          }).catch((err) => notify(err.message));
+          return;
+        }
+        target.detached = true;
+        state.logs.unshift(`${getMe().name} kicked ${target.name} out of ${state.village.name}.`);
+        state.chats.push({
+          id: Date.now(),
+          memberId: getMe().id,
+          senderName: getMe().name,
+          senderPost: getMe().post,
+          text: `Removed ${target.name} from the Village.`,
+          createdAt: new Date().toISOString(),
+        });
+        recomputePosts(state, false);
+        refreshAllDom();
+        saveState();
+        notify(`Kicked ${target.name} out of the Village!`);
+      }
+
+      function sendVillageChat(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        const me = getMe();
+        if (serverLive && serverSession) {
+          serverApi('/chat', {
+            villageId: serverSession.villageId,
+            memberId: serverSession.memberId,
+            text: clean,
+          }).then((res) => {
+            applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+            const cList = $('chat-messages-list');
+            if (cList) cList.scrollTop = cList.scrollHeight;
+          }).catch((err) => notify(err.message));
+          return;
+        }
+        state.chats.push({
+          id: Date.now(),
+          memberId: me.id,
+          senderName: me.name,
+          senderPost: me.post,
+          text: clean.slice(0, 280),
+          createdAt: new Date().toISOString(),
+        });
+        refreshAllDom();
+        saveState();
+        const cList = $('chat-messages-list');
+        if (cList) cList.scrollTop = cList.scrollHeight;
+      }
+
       function renderInspector() {
-        const m = state.members.find((x) => x.id === state.selectedMemberId) || getMe();
+        const m = state.members.find((x) => x.id === state.selectedMemberId && !x.detached) || getMe();
         if (!m) return;
         $('insp-name').textContent = m.name + (m.isMe ? ' (You)' : '');
+        if ($('insp-bio')) $('insp-bio').textContent = m.bioTag || 'PCMB Scholar';
         $('insp-post-badge').textContent = m.post;
         $('insp-house-type').textContent = `${HOUSE_LABELS[m.post] || 'Woodland Home'} • Plot #${m.rank}`;
+        if ($('insp-streak')) $('insp-streak').textContent = `${m.streakDays ?? 1} ${(m.streakDays ?? 1) === 1 ? 'Day' : 'Days'} 🔥`;
         $('insp-level').textContent = `Lv. ${calcLevel(m.bossDmg)}`;
         $('insp-dmg').textContent = `${m.bossDmg} DMG`;
         $('insp-study').textContent = `${m.studyMins} / ${m.targetMins} mins`;
+        if ($('insp-missions')) $('insp-missions').textContent = `${m.missionsCompleted ?? 0} Missions`;
         $('insp-status').textContent = m.detached
-          ? 'Detached (7d Idle)'
+          ? 'Detached / Removed'
           : m.focusing
           ? `Studying: ${m.task || 'Deep Focus'}`
           : 'Resting at Village Home';
+
+        const editBtn = $('btn-insp-edit-me');
+        const kickBtn = $('btn-insp-kick');
+        if (editBtn) editBtn.classList.toggle('hidden', !m.isMe);
+        if (kickBtn) {
+          const canKick = !m.isMe && !m.detached && state.village.mode !== 'solo' && state.village.maxMembers > 1;
+          kickBtn.classList.toggle('hidden', !canKick);
+          kickBtn.dataset.kickId = String(m.id);
+        }
       }
 
       function refreshAllDom() {
         const me = getMe();
         const v = state.village;
         const myLv = calcLevel(me.bossDmg);
+        const myStreak = me.streakDays ?? 1;
 
         $('top-vname').textContent = v.name;
+        if ($('top-my-name')) $('top-my-name').textContent = me.name;
+        if ($('top-my-streak')) $('top-my-streak').textContent = `${myStreak}d 🔥`;
         $('top-my-lv').textContent = myLv;
         $('top-my-post').textContent = me.post;
         $('nav-strike-badge').textContent = state.strikePoints;
+        updateChatBadge();
         {
           const now = new Date(); const hr = now.getHours();
           const part = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
           const tDone = state.tasks.filter((t) => t.done).length;
           $('hero-date').textContent = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
           $('hero-greet').textContent = `${part}, ${me.name.split(' ')[0]}.`;
+          if ($('hero-streak')) $('hero-streak').textContent = `${myStreak}d 🔥`;
           $('hero-mins').textContent = me.studyMins >= 60 ? `${Math.floor(me.studyMins / 60)}h ${me.studyMins % 60}m` : `${me.studyMins}m`;
           $('hero-tasks').textContent = `${tDone}/${state.tasks.length}`;
           $('hero-week').textContent = `${Math.min(100, Math.round((v.weeklyDoneMins / Math.max(1, v.weeklyGoalMins)) * 100))}%`;
@@ -2333,6 +2620,7 @@
             if (!found || found.done) return;
             found.done = true;
             me.studyMins += found.mins;
+            me.missionsCompleted = (me.missionsCompleted || 0) + 1;
             state.village.weeklyDoneMins += found.mins;
             state.strikePoints += 1;
             const allCompleted = state.tasks.every((x) => x.done);
@@ -2364,7 +2652,7 @@
         $('boss-my-lv').textContent = `Lv. ${myLv}`;
         $('boss-next-lv-dmg').textContent = 200 - (me.bossDmg % 200);
 
-        // View 4: 10-Position Hierarchy Cards
+        // View 4: 10-Position Hierarchy Cards (with Individual Streaks, Profile Inspect & Kick Out)
         const active = state.members.filter((m) => !m.detached);
         $('ranks-cap-pill').textContent = `${active.length} / ${v.maxMembers} Residents`;
         const rGrid = $('ranks-grid');
@@ -2373,6 +2661,7 @@
           const m = active[i];
           const card = document.createElement('div');
           if (m) {
+            const canKick = !m.isMe && v.mode !== 'solo' && v.maxMembers > 1;
             card.className = `f-card p-4 flex items-center justify-between gap-3 ${m.isMe ? 'border-[#5fa066]' : ''}`;
             card.innerHTML = `
               <div class="flex items-center gap-3 min-w-0">
@@ -2380,7 +2669,7 @@
                   #${i + 1}
                 </div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <strong class="text-sm truncate">${esc(m.name)}${m.isMe ? ' (You)' : ''}</strong>
                     <span class="px-2 py-0.5 rounded text-xs font-semibold ${
                       m.post === 'King' || m.post === 'Queen'
@@ -2389,12 +2678,21 @@
                         ? 'bg-[#5fa066] text-[#0d140e]'
                         : 'bg-[#253026] text-[#a6b0a4]'
                     }">${esc(m.post)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[#2b241d] border border-[#4a3d2f] text-[11px] font-mono text-[#d6a456]">${m.streakDays ?? 1}d 🔥</span>
                   </div>
-                  <p class="text-xs text-[#a6b0a4] mt-0.5">${HOUSE_LABELS[m.post]} • Lv.${calcLevel(m.bossDmg)} • ${m.studyMins}m studied</p>
+                  <p class="text-xs text-[#a6b0a4] mt-0.5 truncate">${esc(m.bioTag || 'PCMB Scholar')} • ${HOUSE_LABELS[m.post] || 'Village Home'} • Lv.${calcLevel(m.bossDmg)} • ${m.studyMins}m</p>
                 </div>
               </div>
-              <div class="text-right font-mono text-xs shrink-0">
-                <strong class="text-[#d6a456] block">${m.bossDmg} DMG</strong>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right font-mono text-xs">
+                  <strong class="text-[#d6a456] block">${m.bossDmg} DMG</strong>
+                  <button type="button" data-inspect-id="${m.id}" class="text-[11px] text-[#7bc47f] hover:underline">Profile</button>
+                </div>
+                ${
+                  canKick
+                    ? `<button type="button" data-kick-member="${m.id}" title="Kick ${esc(m.name)} out of Village" class="px-2.5 py-1.5 rounded-lg bg-[#3b1f1c] hover:bg-[#522723] border border-[#8c3d35] text-[#f2a69e] text-[11px] font-semibold">Kick</button>`
+                    : ''
+                }
               </div>
             `;
           } else {
@@ -2404,7 +2702,101 @@
           rGrid.appendChild(card);
         }
 
-        // View 5: Room & Logs
+        rGrid.querySelectorAll('[data-inspect-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedMemberId = Number(btn.dataset.inspectId);
+            switchView('village');
+            renderInspector();
+          });
+        });
+        rGrid.querySelectorAll('[data-kick-member]').forEach((btn) => {
+          btn.addEventListener('click', () => kickResident(Number(btn.dataset.kickMember)));
+        });
+
+        // View 5: Live Village Chat
+        if ($('chat-online-pill')) $('chat-online-pill').textContent = `${active.length} / ${v.maxMembers} Residents`;
+        if ($('chat-room-label')) $('chat-room-label').textContent = v.mode === 'solo' ? 'Solo Study Journal' : `Invite Code: ${v.inviteCode}`;
+        const cList = $('chat-messages-list');
+        if (cList) {
+          cList.innerHTML = '';
+          const chats = state.chats || [];
+          if (!chats.length) {
+            cList.innerHTML = '<p class="text-xs text-[#a6b0a4] text-center py-8">No messages yet. Say hello to your study squad!</p>';
+          } else {
+            chats.forEach((c) => {
+              const mine = me && c.memberId === me.id;
+              const bubble = document.createElement('div');
+              bubble.className = `flex flex-col ${mine ? 'items-end' : 'items-start'}`;
+              bubble.innerHTML = `
+                <div class="max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs border ${
+                  mine
+                    ? 'bg-[#213324] border-[#5fa066]/60 text-[#f0ece1]'
+                    : 'bg-[#151b16] border-[#324034] text-[#f0ece1]'
+                }">
+                  <div class="flex items-center gap-2 mb-1 text-[11px]">
+                    <strong class="${mine ? 'text-[#7bc47f]' : 'text-[#d6a456]'}">${esc(c.senderName)}${mine ? ' (You)' : ''}</strong>
+                    <span class="px-1.5 py-px rounded bg-[#253026] text-[#a6b0a4] text-[10px]">${esc(c.senderPost || 'Villager')}</span>
+                    <span class="text-[#788479] font-mono text-[10px]">${formatChatTime(c.createdAt)}</span>
+                  </div>
+                  <p class="leading-relaxed break-words">${esc(c.text)}</p>
+                </div>
+              `;
+              cList.appendChild(bubble);
+            });
+            cList.scrollTop = cList.scrollHeight;
+          }
+        }
+
+        const cRoster = $('chat-roster-list');
+        if (cRoster) {
+          cRoster.innerHTML = '';
+          active.forEach((m) => {
+            const canKick = !m.isMe && v.mode !== 'solo' && v.maxMembers > 1;
+            const row = document.createElement('div');
+            row.className = 'p-2.5 rounded-lg bg-[#151b16] border border-[#324034] flex items-center justify-between gap-2';
+            row.innerHTML = `
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${m.focusing ? 'bg-[#7bc47f]' : 'bg-[#d6a456]'} shrink-0"></span>
+                  <strong class="truncate">${esc(m.name)}${m.isMe ? ' (You)' : ''}</strong>
+                  <span class="text-[10px] text-[#a6b0a4]">${esc(m.post)}</span>
+                </div>
+                <p class="text-[11px] text-[#a6b0a4] truncate mt-0.5">${m.streakDays ?? 1}d streak 🔥 • ${m.focusing ? `Studying: ${esc(m.task || 'Focus')}` : esc(m.bioTag || 'Ready')}</p>
+              </div>
+              ${
+                canKick
+                  ? `<button type="button" data-chat-kick="${m.id}" class="px-2 py-1 rounded bg-[#3b1f1c] hover:bg-[#522723] border border-[#8c3d35] text-[#f2a69e] text-[10px] font-semibold shrink-0">Kick</button>`
+                  : ''
+              }
+            `;
+            cRoster.appendChild(row);
+          });
+          cRoster.querySelectorAll('[data-chat-kick]').forEach((btn) => {
+            btn.addEventListener('click', () => kickResident(Number(btn.dataset.chatKick)));
+          });
+        }
+
+        // View 6: Individual Scholar Profile Dashboard & Room Settings
+        if ($('prof-avatar-badge')) $('prof-avatar-badge').textContent = (me.name || 'P').trim().charAt(0).toUpperCase();
+        if ($('prof-display-name')) $('prof-display-name').textContent = me.name;
+        if ($('prof-post-badge')) $('prof-post-badge').textContent = me.post;
+        if ($('prof-streak-pill')) $('prof-streak-pill').textContent = `${myStreak} ${myStreak === 1 ? 'Day' : 'Days'} Streak 🔥`;
+        if ($('prof-bio-display')) $('prof-bio-display').textContent = `${me.bioTag || 'PCMB Scholar'} • ${HOUSE_LABELS[me.post] || 'Village Home'} • Lv.${myLv}`;
+        if ($('prof-stat-streak')) $('prof-stat-streak').textContent = `${myStreak}d`;
+        if ($('prof-stat-mins')) $('prof-stat-mins').textContent = `${me.studyMins}m`;
+        if ($('prof-stat-missions')) $('prof-stat-missions').textContent = `${me.missionsCompleted ?? doneTasks}`;
+        if ($('prof-stat-dmg')) $('prof-stat-dmg').textContent = `${me.bossDmg}`;
+
+        // Keep edit profile inputs synced unless the user is actively typing in them
+        const syncInput = (id, val) => {
+          const el = $(id);
+          if (el && document.activeElement !== el) el.value = val;
+        };
+        syncInput('inp-prof-name', me.name || '');
+        syncInput('inp-prof-gender', me.gender === 'female' ? 'female' : 'male');
+        syncInput('inp-prof-bio', me.bioTag || 'PCMB Scholar');
+        syncInput('inp-prof-vname', v.name || '');
+
         $('room-code-display').textContent = v.mode === 'solo' ? 'SOLO MODE (LOCKED)' : v.inviteCode;
         const lBox = $('room-log-list');
         lBox.innerHTML = '';
@@ -2428,6 +2820,72 @@
 
         $('btn-goto-study').addEventListener('click', () => switchView('study'));
         $('btn-quick-go-tasks').addEventListener('click', () => switchView('study'));
+        if ($('btn-goto-chat')) $('btn-goto-chat').addEventListener('click', () => switchView('chat'));
+
+        const openProfileTab = () => {
+          switchView('room');
+          setTimeout(() => { $('inp-prof-name')?.focus(); }, 60);
+        };
+        if ($('top-profile-btn')) $('top-profile-btn').addEventListener('click', openProfileTab);
+        if ($('btn-hero-edit-profile')) $('btn-hero-edit-profile').addEventListener('click', openProfileTab);
+        if ($('btn-insp-edit-me')) $('btn-insp-edit-me').addEventListener('click', openProfileTab);
+        if ($('btn-insp-kick')) {
+          $('btn-insp-kick').addEventListener('click', () => {
+            const targetId = Number($('btn-insp-kick').dataset.kickId);
+            if (targetId) kickResident(targetId);
+          });
+        }
+
+        // Direct Profile & Name Editor (Live Serverpod Sync)
+        if ($('form-edit-profile')) {
+          $('form-edit-profile').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newName = $('inp-prof-name').value.trim();
+            const newGender = $('inp-prof-gender').value;
+            const newBio = $('inp-prof-bio').value.trim() || 'PCMB Scholar';
+            const newVName = $('inp-prof-vname').value.trim();
+            if (!newName) return;
+
+            if (serverLive && serverSession) {
+              serverApi('/profile', {
+                villageId: serverSession.villageId,
+                memberId: serverSession.memberId,
+                playerName: newName,
+                gender: newGender,
+                bioTag: newBio,
+                villageName: newVName,
+              }).then((res) => {
+                applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+                notify(`Profile updated live for ${newName}!`);
+              }).catch((err) => notify(err.message));
+              return;
+            }
+            const me = getMe();
+            me.name = newName;
+            me.gender = newGender;
+            me.bioTag = newBio;
+            if (newVName) state.village.name = newVName;
+            recomputePosts(state, false);
+            refreshAllDom();
+            saveState();
+            notify(`Profile updated for ${newName}!`);
+          });
+        }
+
+        // Live Village Chat Composer + Quick Chips
+        if ($('form-chat-send')) {
+          $('form-chat-send').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = $('inp-chat-text');
+            const text = inp.value.trim();
+            if (!text) return;
+            inp.value = '';
+            sendVillageChat(text);
+          });
+        }
+        document.querySelectorAll('.chat-quick-btn').forEach((btn) => {
+          btn.addEventListener('click', () => sendVillageChat(btn.dataset.quickChat));
+        });
 
         const openBossAndPlayVillageRaid = () => {
           switchView('boss');

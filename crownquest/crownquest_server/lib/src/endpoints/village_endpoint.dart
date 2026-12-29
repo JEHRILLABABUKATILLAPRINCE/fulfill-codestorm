@@ -128,6 +128,54 @@ class VillageEndpoint extends Endpoint {
     );
   }
 
+  Future<VillageSnapshot> updateProfile(
+    Session session, {
+    required int villageId,
+    required int memberId,
+    required String playerName,
+    String? gender,
+    String? bioTag,
+    String? villageName,
+  }) {
+    return GameEngineService.updateProfile(
+      session,
+      villageId: villageId,
+      memberId: memberId,
+      playerName: playerName,
+      gender: gender,
+      bioTag: bioTag,
+      villageName: villageName,
+    );
+  }
+
+  Future<VillageSnapshot> kickMember(
+    Session session, {
+    required int villageId,
+    required int actorMemberId,
+    required int targetMemberId,
+  }) {
+    return GameEngineService.kickMember(
+      session,
+      villageId: villageId,
+      actorMemberId: actorMemberId,
+      targetMemberId: targetMemberId,
+    );
+  }
+
+  Future<VillageSnapshot> sendChatMessage(
+    Session session, {
+    required int villageId,
+    required int memberId,
+    required String text,
+  }) {
+    return GameEngineService.sendChatMessage(
+      session,
+      villageId: villageId,
+      memberId: memberId,
+      text: text,
+    );
+  }
+
   /// Live WebSocket stream broadcasting instant Royal Darbar coronations, Boss HP drops,
   /// and squad focus updates to all connected clients in the Village.
   Stream<VillageSnapshot> watchVillage(Session session, int villageId) async* {

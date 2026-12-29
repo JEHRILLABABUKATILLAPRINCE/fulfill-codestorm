@@ -150,6 +150,54 @@ class EndpointVillage extends _isc.EndpointRef {
     },
   );
 
+  _ida.Future<_i4xl8kd8.VillageSnapshot> updateProfile({
+    required int villageId,
+    required int memberId,
+    required String playerName,
+    String? gender,
+    String? bioTag,
+    String? villageName,
+  }) => caller.callServerEndpoint<_i4xl8kd8.VillageSnapshot>(
+    'village',
+    'updateProfile',
+    {
+      'villageId': villageId,
+      'memberId': memberId,
+      'playerName': playerName,
+      'gender': gender,
+      'bioTag': bioTag,
+      'villageName': villageName,
+    },
+  );
+
+  _ida.Future<_i4xl8kd8.VillageSnapshot> kickMember({
+    required int villageId,
+    required int actorMemberId,
+    required int targetMemberId,
+  }) => caller.callServerEndpoint<_i4xl8kd8.VillageSnapshot>(
+    'village',
+    'kickMember',
+    {
+      'villageId': villageId,
+      'actorMemberId': actorMemberId,
+      'targetMemberId': targetMemberId,
+    },
+  );
+
+  _ida.Future<_i4xl8kd8.VillageSnapshot> sendChatMessage({
+    required int villageId,
+    required int memberId,
+    required String text,
+  }) => caller.callServerEndpoint<_i4xl8kd8.VillageSnapshot>(
+    'village',
+    'sendChatMessage',
+    {
+      'villageId': villageId,
+      'memberId': memberId,
+      'text': text,
+    },
+  );
+
   /// Live WebSocket stream broadcasting instant Royal Darbar coronations, Boss HP drops,
   /// and squad focus updates to all connected clients in the Village.
   _ida.Stream<_i4xl8kd8.VillageSnapshot> watchVillage(int villageId) =>

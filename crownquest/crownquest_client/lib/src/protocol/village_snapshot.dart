@@ -13,6 +13,7 @@
 import 'package:crownquest_client/src/protocol/protocol.dart' as _i10o7upn;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'activity_event.dart' as _iwse5pgb;
+import 'chat_message.dart' as _ivuncx2e;
 import 'quest_mission.dart' as _is484629;
 import 'village.dart' as _i4h1xuhc;
 import 'village_member.dart' as _irglb486;
@@ -24,6 +25,7 @@ abstract class VillageSnapshot
     required this.members,
     required this.missions,
     required this.events,
+    required this.chats,
     required this.serverTime,
   });
 
@@ -32,6 +34,7 @@ abstract class VillageSnapshot
     required List<_irglb486.VillageMember> members,
     required List<_is484629.QuestMission> missions,
     required List<_iwse5pgb.ActivityEvent> events,
+    required List<_ivuncx2e.ChatMessage> chats,
     required DateTime serverTime,
   }) = _VillageSnapshotImpl;
 
@@ -49,6 +52,9 @@ abstract class VillageSnapshot
       events: _i10o7upn.Protocol().deserialize<List<_iwse5pgb.ActivityEvent>>(
         jsonSerialization['events'],
       ),
+      chats: _i10o7upn.Protocol().deserialize<List<_ivuncx2e.ChatMessage>>(
+        jsonSerialization['chats'],
+      ),
       serverTime: _isc.DateTimeJsonExtension.fromJson(
         jsonSerialization['serverTime'],
       ),
@@ -63,6 +69,8 @@ abstract class VillageSnapshot
 
   List<_iwse5pgb.ActivityEvent> events;
 
+  List<_ivuncx2e.ChatMessage> chats;
+
   DateTime serverTime;
 
   /// Returns a shallow copy of this [VillageSnapshot]
@@ -73,6 +81,7 @@ abstract class VillageSnapshot
     List<_irglb486.VillageMember>? members,
     List<_is484629.QuestMission>? missions,
     List<_iwse5pgb.ActivityEvent>? events,
+    List<_ivuncx2e.ChatMessage>? chats,
     DateTime? serverTime,
   });
   @override
@@ -83,6 +92,7 @@ abstract class VillageSnapshot
       'members': members.toJson(valueToJson: (v) => v.toJson()),
       'missions': missions.toJson(valueToJson: (v) => v.toJson()),
       'events': events.toJson(valueToJson: (v) => v.toJson()),
+      'chats': chats.toJson(valueToJson: (v) => v.toJson()),
       'serverTime': serverTime.toJson(),
     };
   }
@@ -95,6 +105,7 @@ abstract class VillageSnapshot
       'members': members.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'missions': missions.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'events': events.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'chats': chats.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'serverTime': serverTime.toJson(),
     };
   }
@@ -111,12 +122,14 @@ class _VillageSnapshotImpl extends VillageSnapshot {
     required List<_irglb486.VillageMember> members,
     required List<_is484629.QuestMission> missions,
     required List<_iwse5pgb.ActivityEvent> events,
+    required List<_ivuncx2e.ChatMessage> chats,
     required DateTime serverTime,
   }) : super._(
          village: village,
          members: members,
          missions: missions,
          events: events,
+         chats: chats,
          serverTime: serverTime,
        );
 
@@ -129,6 +142,7 @@ class _VillageSnapshotImpl extends VillageSnapshot {
     List<_irglb486.VillageMember>? members,
     List<_is484629.QuestMission>? missions,
     List<_iwse5pgb.ActivityEvent>? events,
+    List<_ivuncx2e.ChatMessage>? chats,
     DateTime? serverTime,
   }) {
     return VillageSnapshot(
@@ -136,6 +150,7 @@ class _VillageSnapshotImpl extends VillageSnapshot {
       members: members ?? this.members.map((e0) => e0.copyWith()).toList(),
       missions: missions ?? this.missions.map((e0) => e0.copyWith()).toList(),
       events: events ?? this.events.map((e0) => e0.copyWith()).toList(),
+      chats: chats ?? this.chats.map((e0) => e0.copyWith()).toList(),
       serverTime: serverTime ?? this.serverTime,
     );
   }

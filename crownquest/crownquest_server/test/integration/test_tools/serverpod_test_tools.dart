@@ -500,6 +500,123 @@ class _VillageEndpoint {
     });
   }
 
+  _ida.Future<_ixd3nlof.VillageSnapshot> updateProfile(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int villageId,
+    required int memberId,
+    required String playerName,
+    String? gender,
+    String? bioTag,
+    String? villageName,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'village',
+            method: 'updateProfile',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'village',
+          methodName: 'updateProfile',
+          parameters: _ist.testObjectToJson({
+            'villageId': villageId,
+            'memberId': memberId,
+            'playerName': playerName,
+            'gender': gender,
+            'bioTag': bioTag,
+            'villageName': villageName,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ixd3nlof.VillageSnapshot>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ixd3nlof.VillageSnapshot> kickMember(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int villageId,
+    required int actorMemberId,
+    required int targetMemberId,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'village',
+            method: 'kickMember',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'village',
+          methodName: 'kickMember',
+          parameters: _ist.testObjectToJson({
+            'villageId': villageId,
+            'actorMemberId': actorMemberId,
+            'targetMemberId': targetMemberId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ixd3nlof.VillageSnapshot>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ixd3nlof.VillageSnapshot> sendChatMessage(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int villageId,
+    required int memberId,
+    required String text,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'village',
+            method: 'sendChatMessage',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'village',
+          methodName: 'sendChatMessage',
+          parameters: _ist.testObjectToJson({
+            'villageId': villageId,
+            'memberId': memberId,
+            'text': text,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ixd3nlof.VillageSnapshot>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Stream<_ixd3nlof.VillageSnapshot> watchVillage(
     _ist.TestSessionBuilder sessionBuilder,
     int villageId,

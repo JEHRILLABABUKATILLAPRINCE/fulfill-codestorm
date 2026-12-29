@@ -227,6 +227,8 @@ class GameEngineService {
       int gold,
       int mins,
       int missions,
+      int streak,
+      String bio,
       bool focusing,
       String task,
       bool isHero,
@@ -239,6 +241,8 @@ class GameEngineService {
         gold: 310,
         mins: 145,
         missions: 5,
+        streak: 9,
+        bio: 'Algorithms & Physics • Night Owl',
         focusing: true,
         task: 'Graph DP & Shortest Paths',
         isHero: false,
@@ -251,6 +255,8 @@ class GameEngineService {
         gold: 290,
         mins: 130,
         missions: 4,
+        streak: 8,
+        bio: 'Systems & Maths • Deep Work',
         focusing: true,
         task: 'Operating Systems Kernel Paging',
         isHero: false,
@@ -263,6 +269,8 @@ class GameEngineService {
         gold: 255,
         mins: 115,
         missions: 4,
+        streak: 6,
+        bio: 'Organic Chemistry & Calculus',
         focusing: false,
         task: '',
         isHero: false,
@@ -275,6 +283,8 @@ class GameEngineService {
         gold: 240,
         mins: 105,
         missions: 3,
+        streak: 5,
+        bio: 'PCMB & Problem Solving',
         focusing: false,
         task: '',
         isHero: true,
@@ -287,6 +297,8 @@ class GameEngineService {
         gold: 205,
         mins: 95,
         missions: 3,
+        streak: 4,
+        bio: 'Mechanics & PYQ Sprints',
         focusing: false,
         task: '',
         isHero: false,
@@ -299,6 +311,8 @@ class GameEngineService {
         gold: 165,
         mins: 80,
         missions: 2,
+        streak: 4,
+        bio: 'DBMS & Revision Notes',
         focusing: true,
         task: 'DBMS B+ Tree Indexing',
         isHero: false,
@@ -311,6 +325,8 @@ class GameEngineService {
         gold: 130,
         mins: 60,
         missions: 2,
+        streak: 3,
+        bio: 'Physical Chemistry',
         focusing: false,
         task: '',
         isHero: false,
@@ -323,6 +339,8 @@ class GameEngineService {
         gold: 95,
         mins: 45,
         missions: 1,
+        streak: 2,
+        bio: 'Biology NCERT Mastery',
         focusing: false,
         task: '',
         isHero: false,
@@ -335,6 +353,8 @@ class GameEngineService {
         gold: 60,
         mins: 25,
         missions: 1,
+        streak: 2,
+        bio: 'Coordinate Geometry',
         focusing: false,
         task: '',
         isHero: false,
@@ -347,6 +367,8 @@ class GameEngineService {
         gold: 35,
         mins: 15,
         missions: 1,
+        streak: 1,
+        bio: 'Starter Pomodoro Scholar',
         focusing: false,
         task: '',
         isHero: false,
@@ -354,6 +376,7 @@ class GameEngineService {
     ];
 
     int heroMemberId = 0;
+    final insertedIds = <String, int>{};
     for (final entry in roster) {
       final inserted = await VillageMember.db.insertRow(
         session,
@@ -376,10 +399,13 @@ class GameEngineService {
           isFocusingNow: entry.focusing,
           currentFocusTask: entry.task,
           isDetached: false,
-          joinedAt: now.subtract(const Duration(days: 2)),
+          streakDays: entry.streak,
+          bioTag: entry.bio,
+          joinedAt: now.subtract(Duration(days: entry.streak)),
           lastTaskAt: now.subtract(Duration(minutes: 8 + _rng.nextInt(90))),
         ),
       );
+      insertedIds[entry.name] = inserted.id!;
       if (entry.isHero) {
         heroMemberId = inserted.id!;
       }
@@ -437,6 +463,36 @@ class GameEngineService {
 
     for (final m in demoMissions) {
       await QuestMission.db.insertRow(session, m);
+    }
+
+    final seedChats = <ChatMessage>[
+      ChatMessage(
+        villageId: villageId,
+        memberId: insertedIds['Vansh Sharma'] ?? heroMemberId,
+        senderName: 'Vansh Sharma',
+        senderPost: 'King',
+        text: '9-day streak alive! Starting 50m Graph DP block — let\'s push the weekly village goal.',
+        createdAt: now.subtract(const Duration(minutes: 18)),
+      ),
+      ChatMessage(
+        villageId: villageId,
+        memberId: insertedIds['Ananya Verma'] ?? heroMemberId,
+        senderName: 'Ananya Verma',
+        senderPost: 'Queen',
+        text: 'OS paging notes wrapped up. Taking a 10m tea break, then joining the Boss Raid!',
+        createdAt: now.subtract(const Duration(minutes: 11)),
+      ),
+      ChatMessage(
+        villageId: villageId,
+        memberId: insertedIds['Riya Kapoor'] ?? heroMemberId,
+        senderName: 'Riya Kapoor',
+        senderPost: 'Villager',
+        text: 'Hey $cleanPlayer! One more task and you overtake the King seat — let\'s study!',
+        createdAt: now.subtract(const Duration(minutes: 4)),
+      ),
+    ];
+    for (final c in seedChats) {
+      await ChatMessage.db.insertRow(session, c);
     }
 
     await _logEvent(
@@ -529,6 +585,8 @@ class GameEngineService {
       isFocusingNow: false,
       currentFocusTask: '',
       isDetached: false,
+      streakDays: 1,
+      bioTag: 'Squad Scholar',
       joinedAt: now,
       lastTaskAt: now,
     );
@@ -549,6 +607,18 @@ class GameEngineService {
         bossDamage: 60,
         isCommonQuest: false,
         isCompleted: false,
+        createdAt: now,
+      ),
+    );
+
+    await ChatMessage.db.insertRow(
+      session,
+      ChatMessage(
+        villageId: village.id!,
+        memberId: newMember.id!,
+        senderName: cleanName,
+        senderPost: 'Villager',
+        text: 'Joined ${village.name}! Ready for today\'s study sprint.',
         createdAt: now,
       ),
     );
@@ -885,6 +955,25 @@ class GameEngineService {
       );
     }
 
+    final prevTaskDay = DateTime.utc(
+      member.lastTaskAt.year,
+      member.lastTaskAt.month,
+      member.lastTaskAt.day,
+    );
+    final todayDay = DateTime.utc(now.year, now.month, now.day);
+    final dayGap = todayDay.difference(prevTaskDay).inDays;
+
+    int nextStreak = max(1, member.streakDays);
+    if (dayGap == 1) {
+      nextStreak = member.streakDays + 1;
+    } else if (dayGap > 1) {
+      nextStreak = 1;
+    } else if (member.todayStudyMins < member.dailyTargetMins &&
+        projectedTodayStudy >= member.dailyTargetMins) {
+      // Hitting 100% of daily study goal extends the active study streak!
+      nextStreak = member.streakDays + 1;
+    }
+
     member = member.copyWith(
       xp: member.xp + earnedXp,
       goldContributed: member.goldContributed + earnedGold,
@@ -894,6 +983,7 @@ class GameEngineService {
       hasBurnoutDebuff: burnoutActive,
       isFocusingNow: false,
       currentFocusTask: '',
+      streakDays: nextStreak,
       lastTaskAt: now,
     );
     await VillageMember.db.updateRow(session, member);
@@ -945,7 +1035,7 @@ class GameEngineService {
       eventType: 'mission',
       actorName: member.playerName,
       headline:
-          '${member.playerName} completed "$taskName" (+$earnedXp XP, +$earnedGold Gold, -$dealtDamage Boss HP)${burnoutActive ? " [Mild Burnout: take a short break!]" : ""}.',
+          '${member.playerName} completed "$taskName" (+$earnedXp XP, +$earnedGold Gold, -$dealtDamage Boss HP, ${nextStreak}d Streak)${burnoutActive ? " [Mild Burnout: take a short break!]" : ""}.',
     );
 
     if (bossSlain) {
@@ -960,6 +1050,157 @@ class GameEngineService {
     }
 
     await recalculateRoyalHierarchy(session, villageId, emitCoronationEvent: true);
+    return buildAndBroadcastSnapshot(session, villageId);
+  }
+
+  /// Updates an individual scholar's profile (Name, Gender/Royal Path, Study Bio Tag, and optional Village Name).
+  static Future<VillageSnapshot> updateProfile(
+    Session session, {
+    required int villageId,
+    required int memberId,
+    required String playerName,
+    String? gender,
+    String? bioTag,
+    String? villageName,
+  }) async {
+    var village = await Village.db.findById(session, villageId);
+    var member = await VillageMember.db.findById(session, memberId);
+    if (village == null || member == null || member.villageId != villageId) {
+      throw GameException(message: 'Scholar profile or village not found.');
+    }
+
+    final cleanName = playerName.trim().isEmpty ? member.playerName : playerName.trim();
+    final nextGender = gender == null
+        ? member.gender
+        : (gender == 'female' ? 'female' : 'male');
+    final nextBio = (bioTag == null || bioTag.trim().isEmpty)
+        ? member.bioTag
+        : bioTag.trim();
+    final oldName = member.playerName;
+
+    member = await VillageMember.db.updateRow(
+      session,
+      member.copyWith(
+        playerName: cleanName,
+        gender: nextGender,
+        bioTag: nextBio,
+      ),
+    );
+
+    if (villageName != null &&
+        villageName.trim().isNotEmpty &&
+        villageName.trim() != village.name) {
+      village = await Village.db.updateRow(
+        session,
+        village.copyWith(name: villageName.trim()),
+      );
+    }
+
+    await recalculateRoyalHierarchy(session, villageId, emitCoronationEvent: true);
+
+    if (oldName != cleanName) {
+      await _logEvent(
+        session,
+        villageId: villageId,
+        eventType: 'profile',
+        actorName: cleanName,
+        headline: '$oldName updated their scholar profile name to $cleanName ($nextBio).',
+      );
+    }
+
+    return buildAndBroadcastSnapshot(session, villageId);
+  }
+
+  /// Kicks / removes another member from a multiplayer Squad Village, freeing their plot & recalculating ranks.
+  static Future<VillageSnapshot> kickMember(
+    Session session, {
+    required int villageId,
+    required int actorMemberId,
+    required int targetMemberId,
+  }) async {
+    final village = await Village.db.findById(session, villageId);
+    if (village == null) throw GameException(message: 'Village not found.');
+    if (village.mode == 'solo' || village.maxMembers <= 1) {
+      throw GameException(message: 'Kick Out is only available in Multiplayer Squad Villages.');
+    }
+    if (actorMemberId == targetMemberId) {
+      throw GameException(message: 'You cannot kick yourself out of your Village.');
+    }
+
+    final actor = await VillageMember.db.findById(session, actorMemberId);
+    final target = await VillageMember.db.findById(session, targetMemberId);
+    if (actor == null || actor.villageId != villageId || actor.isDetached) {
+      throw GameException(message: 'Active member session required to manage residents.');
+    }
+    if (target == null || target.villageId != villageId || target.isDetached) {
+      throw GameException(message: 'Resident is already removed from this Village.');
+    }
+
+    await VillageMember.db.updateRow(
+      session,
+      target.copyWith(
+        isDetached: true,
+        isFocusingNow: false,
+        currentFocusTask: '',
+        royalTitle: 'Exiled',
+      ),
+    );
+
+    await recalculateRoyalHierarchy(session, villageId, emitCoronationEvent: true);
+
+    await _logEvent(
+      session,
+      villageId: villageId,
+      eventType: 'kick',
+      actorName: actor.playerName,
+      headline: '${actor.playerName} kicked ${target.playerName} out of ${village.name} — 1 house plot opened!',
+    );
+
+    await ChatMessage.db.insertRow(
+      session,
+      ChatMessage(
+        villageId: villageId,
+        memberId: actor.id!,
+        senderName: actor.playerName,
+        senderPost: actor.royalTitle,
+        text: 'Removed ${target.playerName} from the Village.',
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    return buildAndBroadcastSnapshot(session, villageId);
+  }
+
+  /// Posts a real-time Village Chat message persisted in PostgreSQL and streamed via SSE/WebSockets.
+  static Future<VillageSnapshot> sendChatMessage(
+    Session session, {
+    required int villageId,
+    required int memberId,
+    required String text,
+  }) async {
+    final village = await Village.db.findById(session, villageId);
+    final member = await VillageMember.db.findById(session, memberId);
+    if (village == null || member == null || member.villageId != villageId) {
+      throw GameException(message: 'Village or scholar not found.');
+    }
+    final cleanText = text.trim();
+    if (cleanText.isEmpty) {
+      throw GameException(message: 'Message cannot be empty.');
+    }
+    final clipped = cleanText.length > 280 ? cleanText.substring(0, 280) : cleanText;
+
+    await ChatMessage.db.insertRow(
+      session,
+      ChatMessage(
+        villageId: villageId,
+        memberId: member.id!,
+        senderName: member.playerName,
+        senderPost: member.royalTitle,
+        text: clipped,
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
+
     return buildAndBroadcastSnapshot(session, villageId);
   }
 
@@ -1164,7 +1405,12 @@ class GameEngineService {
       if (inactiveHours >= 24 * 7) {
         await VillageMember.db.updateRow(
           session,
-          m.copyWith(isDetached: true, isFocusingNow: false, royalTitle: 'Detached'),
+          m.copyWith(
+            isDetached: true,
+            isFocusingNow: false,
+            royalTitle: 'Detached',
+            streakDays: 0,
+          ),
         );
         activeRemaining--;
         await _logEvent(
@@ -1173,7 +1419,7 @@ class GameEngineService {
           eventType: 'detach',
           actorName: m.playerName,
           headline:
-              '${m.playerName} did zero study tasks for 7 days and was detached from ${village.name}!',
+              '${m.playerName} did zero study tasks for 7 days (streak reset to 0) and was detached from ${village.name}!',
         );
       }
     }
@@ -1233,7 +1479,11 @@ class GameEngineService {
       for (final m in members) {
         await VillageMember.db.updateRow(
           session,
-          m.copyWith(isDetached: false, lastTaskAt: now),
+          m.copyWith(
+            isDetached: false,
+            streakDays: max(1, m.streakDays),
+            lastTaskAt: now,
+          ),
         );
       }
       await Village.db.updateRow(
@@ -1327,11 +1577,20 @@ class GameEngineService {
       limit: 25,
     );
 
+    final rawChats = await ChatMessage.db.find(
+      session,
+      where: (t) => t.villageId.equals(villageId),
+      orderBy: (t) => t.id.desc(),
+      limit: 40,
+    );
+    final chats = rawChats.reversed.toList();
+
     return VillageSnapshot(
       village: village,
       members: members,
       missions: missions,
       events: events,
+      chats: chats,
       serverTime: DateTime.now().toUtc(),
     );
   }

@@ -35,6 +35,8 @@ abstract class VillageMember
     bool? isFocusingNow,
     String? currentFocusTask,
     bool? isDetached,
+    int? streakDays,
+    String? bioTag,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) : gender = gender ?? 'male',
@@ -53,6 +55,8 @@ abstract class VillageMember
        isFocusingNow = isFocusingNow ?? false,
        currentFocusTask = currentFocusTask ?? '',
        isDetached = isDetached ?? false,
+       streakDays = streakDays ?? 1,
+       bioTag = bioTag ?? 'PCMB Scholar',
        joinedAt = joinedAt ?? DateTime.now(),
        lastTaskAt = lastTaskAt ?? DateTime.now();
 
@@ -76,6 +80,8 @@ abstract class VillageMember
     bool? isFocusingNow,
     String? currentFocusTask,
     bool? isDetached,
+    int? streakDays,
+    String? bioTag,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) = _VillageMemberImpl;
@@ -109,6 +115,8 @@ abstract class VillageMember
       isDetached: jsonSerialization['isDetached'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['isDetached']),
+      streakDays: jsonSerialization['streakDays'] as int?,
+      bioTag: jsonSerialization['bioTag'] as String?,
       joinedAt: jsonSerialization['joinedAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['joinedAt']),
@@ -161,6 +169,10 @@ abstract class VillageMember
 
   bool isDetached;
 
+  int streakDays;
+
+  String bioTag;
+
   DateTime joinedAt;
 
   DateTime lastTaskAt;
@@ -191,6 +203,8 @@ abstract class VillageMember
     bool? isFocusingNow,
     String? currentFocusTask,
     bool? isDetached,
+    int? streakDays,
+    String? bioTag,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   });
@@ -217,6 +231,8 @@ abstract class VillageMember
       'isFocusingNow': isFocusingNow,
       'currentFocusTask': currentFocusTask,
       'isDetached': isDetached,
+      'streakDays': streakDays,
+      'bioTag': bioTag,
       'joinedAt': joinedAt.toJson(),
       'lastTaskAt': lastTaskAt.toJson(),
     };
@@ -245,6 +261,8 @@ abstract class VillageMember
       'isFocusingNow': isFocusingNow,
       'currentFocusTask': currentFocusTask,
       'isDetached': isDetached,
+      'streakDays': streakDays,
+      'bioTag': bioTag,
       'joinedAt': joinedAt.toJson(),
       'lastTaskAt': lastTaskAt.toJson(),
     };
@@ -301,6 +319,8 @@ class _VillageMemberImpl extends VillageMember {
     bool? isFocusingNow,
     String? currentFocusTask,
     bool? isDetached,
+    int? streakDays,
+    String? bioTag,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) : super._(
@@ -323,6 +343,8 @@ class _VillageMemberImpl extends VillageMember {
          isFocusingNow: isFocusingNow,
          currentFocusTask: currentFocusTask,
          isDetached: isDetached,
+         streakDays: streakDays,
+         bioTag: bioTag,
          joinedAt: joinedAt,
          lastTaskAt: lastTaskAt,
        );
@@ -351,6 +373,8 @@ class _VillageMemberImpl extends VillageMember {
     bool? isFocusingNow,
     String? currentFocusTask,
     bool? isDetached,
+    int? streakDays,
+    String? bioTag,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) {
@@ -374,6 +398,8 @@ class _VillageMemberImpl extends VillageMember {
       isFocusingNow: isFocusingNow ?? this.isFocusingNow,
       currentFocusTask: currentFocusTask ?? this.currentFocusTask,
       isDetached: isDetached ?? this.isDetached,
+      streakDays: streakDays ?? this.streakDays,
+      bioTag: bioTag ?? this.bioTag,
       joinedAt: joinedAt ?? this.joinedAt,
       lastTaskAt: lastTaskAt ?? this.lastTaskAt,
     );
@@ -471,6 +497,16 @@ class VillageMemberUpdateTable extends _is.UpdateTable<VillageMemberTable> {
 
   _is.ColumnValue<bool, bool> isDetached(bool value) => _is.ColumnValue(
     table.isDetached,
+    value,
+  );
+
+  _is.ColumnValue<int, int> streakDays(int value) => _is.ColumnValue(
+    table.streakDays,
+    value,
+  );
+
+  _is.ColumnValue<String, String> bioTag(String value) => _is.ColumnValue(
+    table.bioTag,
     value,
   );
 
@@ -579,6 +615,16 @@ class VillageMemberTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    streakDays = _is.ColumnInt(
+      'streakDays',
+      this,
+      hasDefault: true,
+    );
+    bioTag = _is.ColumnString(
+      'bioTag',
+      this,
+      hasDefault: true,
+    );
     joinedAt = _is.ColumnDateTime(
       'joinedAt',
       this,
@@ -629,6 +675,10 @@ class VillageMemberTable extends _is.Table<int?> {
 
   late final _is.ColumnBool isDetached;
 
+  late final _is.ColumnInt streakDays;
+
+  late final _is.ColumnString bioTag;
+
   late final _is.ColumnDateTime joinedAt;
 
   late final _is.ColumnDateTime lastTaskAt;
@@ -654,6 +704,8 @@ class VillageMemberTable extends _is.Table<int?> {
     isFocusingNow,
     currentFocusTask,
     isDetached,
+    streakDays,
+    bioTag,
     joinedAt,
     lastTaskAt,
   ];

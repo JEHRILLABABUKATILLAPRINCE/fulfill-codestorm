@@ -19,6 +19,8 @@ fields:
   isFocusingNow: bool, default=false
   currentFocusTask: String, default=''
   isDetached: bool, default=false
+  streakDays: int, default=1
+  bioTag: String, default='PCMB Scholar'
   joinedAt: DateTime, default=now
   lastTaskAt: DateTime, default=now
 indexes:

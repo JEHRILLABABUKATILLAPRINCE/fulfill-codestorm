@@ -332,6 +332,117 @@ class Endpoints extends _is.EndpointDispatch {
                     structureKey: params['structureKey'],
                   ),
         ),
+        'updateProfile': _is.MethodConnector(
+          name: 'updateProfile',
+          params: {
+            'villageId': _is.ParameterDescription(
+              name: 'villageId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'memberId': _is.ParameterDescription(
+              name: 'memberId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'playerName': _is.ParameterDescription(
+              name: 'playerName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'gender': _is.ParameterDescription(
+              name: 'gender',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'bioTag': _is.ParameterDescription(
+              name: 'bioTag',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'villageName': _is.ParameterDescription(
+              name: 'villageName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['village'] as _i7km3t90.VillageEndpoint)
+                  .updateProfile(
+                    session,
+                    villageId: params['villageId'],
+                    memberId: params['memberId'],
+                    playerName: params['playerName'],
+                    gender: params['gender'],
+                    bioTag: params['bioTag'],
+                    villageName: params['villageName'],
+                  ),
+        ),
+        'kickMember': _is.MethodConnector(
+          name: 'kickMember',
+          params: {
+            'villageId': _is.ParameterDescription(
+              name: 'villageId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'actorMemberId': _is.ParameterDescription(
+              name: 'actorMemberId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'targetMemberId': _is.ParameterDescription(
+              name: 'targetMemberId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['village'] as _i7km3t90.VillageEndpoint)
+                  .kickMember(
+                    session,
+                    villageId: params['villageId'],
+                    actorMemberId: params['actorMemberId'],
+                    targetMemberId: params['targetMemberId'],
+                  ),
+        ),
+        'sendChatMessage': _is.MethodConnector(
+          name: 'sendChatMessage',
+          params: {
+            'villageId': _is.ParameterDescription(
+              name: 'villageId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'memberId': _is.ParameterDescription(
+              name: 'memberId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'text': _is.ParameterDescription(
+              name: 'text',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['village'] as _i7km3t90.VillageEndpoint)
+                  .sendChatMessage(
+                    session,
+                    villageId: params['villageId'],
+                    memberId: params['memberId'],
+                    text: params['text'],
+                  ),
+        ),
         'watchVillage': _is.MethodStreamConnector(
           name: 'watchVillage',
           params: {
