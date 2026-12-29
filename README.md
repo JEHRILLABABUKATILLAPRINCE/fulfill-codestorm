@@ -23,8 +23,8 @@ Plain study timers lack social accountability, while noisy gamified apps break d
 - **Individual Scholar Profiles & Study Streaks:**
   - Every resident has an individual profile displaying **Study Streak (days)**, **Focus Bio Tag**, **Village Level**, **Boss Damage**, **Today's Study Minutes**, and **Completed Missions**.
   - Edit your display name, gender/royal path, study bio tag, and village name live from the **Profile & Room** tab (or the quick **Edit Name & Profile** button).
-- **Live Village Chat (`#village-hall`):**
-  - Real-time squad messaging persisted in PostgreSQL (`chat_message`) and pushed instantly to all connected browsers via **Serverpod Server-Sent Events (SSE)** + unread notifications & quick Pomodoro status chips.
+- **Live Village Chat (`#village-hall`) with Photo & Voice Notes:**
+  - Real-time squad messaging with **text, compressed study photos (click-to-zoom lightbox), and 30-second voice notes**, persisted in PostgreSQL (`chat_message`) and pushed instantly to all connected browsers via **Serverpod Server-Sent Events (SSE)** + unread notifications & quick Pomodoro status chips.
 - **Squad Roster Management (Kick Out):**
   - Kick inactive or unwanted members out of multiplayer villages directly from the **Posts** leaderboard, **Scholar Profile Inspector**, or **Chat Roster** — instantly freeing a house plot and recalculating ranks across all live tabs.
 - **PCMB Study Studio & Daily Break Budget:**

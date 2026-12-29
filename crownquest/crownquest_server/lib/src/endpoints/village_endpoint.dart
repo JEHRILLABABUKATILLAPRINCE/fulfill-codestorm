@@ -167,12 +167,16 @@ class VillageEndpoint extends Endpoint {
     required int villageId,
     required int memberId,
     required String text,
+    String mediaType = 'none',
+    String? mediaData,
   }) {
     return GameEngineService.sendChatMessage(
       session,
       villageId: villageId,
       memberId: memberId,
       text: text,
+      mediaType: mediaType,
+      mediaData: mediaData,
     );
   }
 

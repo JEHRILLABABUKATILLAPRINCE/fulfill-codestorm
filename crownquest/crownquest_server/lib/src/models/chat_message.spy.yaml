@@ -6,6 +6,8 @@ fields:
   senderName: String
   senderPost: String, default='Villager'
   text: String
+  mediaType: String, default='none'
+  mediaData: String?
   createdAt: DateTime, default=now
 indexes:
   chat_message_village_idx:

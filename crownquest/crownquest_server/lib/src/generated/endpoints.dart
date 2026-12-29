@@ -430,6 +430,16 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String>(),
               nullable: false,
             ),
+            'mediaType': _is.ParameterDescription(
+              name: 'mediaType',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'mediaData': _is.ParameterDescription(
+              name: 'mediaData',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -441,6 +451,8 @@ class Endpoints extends _is.EndpointDispatch {
                     villageId: params['villageId'],
                     memberId: params['memberId'],
                     text: params['text'],
+                    mediaType: params['mediaType'],
+                    mediaData: params['mediaData'],
                   ),
         ),
         'watchVillage': _is.MethodStreamConnector(

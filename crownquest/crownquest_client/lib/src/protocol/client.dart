@@ -188,6 +188,8 @@ class EndpointVillage extends _isc.EndpointRef {
     required int villageId,
     required int memberId,
     required String text,
+    required String mediaType,
+    String? mediaData,
   }) => caller.callServerEndpoint<_i4xl8kd8.VillageSnapshot>(
     'village',
     'sendChatMessage',
@@ -195,6 +197,8 @@ class EndpointVillage extends _isc.EndpointRef {
       'villageId': villageId,
       'memberId': memberId,
       'text': text,
+      'mediaType': mediaType,
+      'mediaData': mediaData,
     },
   );
 

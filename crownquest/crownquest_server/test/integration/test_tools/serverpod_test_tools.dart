@@ -585,6 +585,8 @@ class _VillageEndpoint {
     required int villageId,
     required int memberId,
     required String text,
+    required String mediaType,
+    String? mediaData,
   }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -601,6 +603,8 @@ class _VillageEndpoint {
             'villageId': villageId,
             'memberId': memberId,
             'text': text,
+            'mediaType': mediaType,
+            'mediaData': mediaData,
           }),
           serializationManager: _serializationManager,
         );

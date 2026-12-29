@@ -631,10 +631,41 @@
             </button>
           </div>
 
-          <form id="form-chat-send" class="p-3 bg-[#182019] border-t border-[#324034] flex gap-2">
-            <input id="inp-chat-text" type="text" maxlength="280" placeholder="Send a message to your Village squad..." required
-              class="flex-1 px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034] text-xs focus:outline-none focus:border-[#5fa066]" />
-            <button type="submit" class="f-btn-primary px-4 py-2 text-xs shrink-0">Send</button>
+          <!-- Pending Attachment / Recording Bar -->
+          <div id="chat-attach-bar" class="hidden px-3 py-2 bg-[#161d17] border-t border-[#324034] flex items-center justify-between gap-2 text-xs">
+            <div id="chat-attach-preview" class="flex items-center gap-2.5 min-w-0"></div>
+            <button id="btn-chat-clear-attach" type="button" class="px-2 py-1 rounded bg-[#3b1f1c] hover:bg-[#522723] border border-[#8c3d35] text-[#f2a69e] text-[11px] shrink-0">
+              Remove ✕
+            </button>
+          </div>
+
+          <div id="chat-rec-bar" class="hidden px-3 py-2 bg-[#2b1d1b] border-t border-[#8c3d35] flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-[#f2a69e] font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#e05252] animate-pulse"></span>
+              <span>Recording Voice Note… <strong id="chat-rec-timer" class="font-mono">0:00</strong> / 0:30</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-chat-rec-cancel" type="button" class="f-btn-ghost px-2.5 py-1 text-[11px]">Cancel</button>
+              <button id="btn-chat-rec-stop" type="button" class="f-btn-primary px-3 py-1 text-[11px]">Stop &amp; Attach</button>
+            </div>
+          </div>
+
+          <form id="form-chat-send" class="p-3 bg-[#182019] border-t border-[#324034] flex items-center gap-2">
+            <input id="inp-chat-photo" type="file" accept="image/*" class="hidden" />
+            <input id="inp-chat-audio-file" type="file" accept="audio/*" class="hidden" />
+            <button id="btn-chat-photo" type="button" title="Send Photo (Notes / Question / Whiteboard)"
+              class="px-2.5 py-2 rounded-lg bg-[#151b16] hover:bg-[#253026] border border-[#324034] text-[#d6a456] text-xs shrink-0 flex items-center gap-1">
+              <svg class="f-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-5-5L5 19"/></svg>
+              <span class="hidden sm:inline">Photo</span>
+            </button>
+            <button id="btn-chat-voice" type="button" title="Record Voice Note (up to 30s)"
+              class="px-2.5 py-2 rounded-lg bg-[#151b16] hover:bg-[#253026] border border-[#324034] text-[#7bc47f] text-xs shrink-0 flex items-center gap-1">
+              <svg class="f-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+              <span class="hidden sm:inline">Voice</span>
+            </button>
+            <input id="inp-chat-text" type="text" maxlength="280" placeholder="Type a message, or attach a Photo / Voice Note..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[#151b16] border border-[#324034] text-xs focus:outline-none focus:border-[#5fa066]" />
+            <button id="btn-chat-submit" type="submit" class="f-btn-primary px-4 py-2 text-xs shrink-0">Send</button>
           </form>
         </div>
 
@@ -812,6 +843,16 @@
     </section>
 
   </main>
+
+  <!-- Full-Size Photo Lightbox Modal -->
+  <div id="chat-photo-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-3xl w-full flex flex-col items-center gap-3">
+      <button id="btn-close-photo-modal" type="button" class="self-end px-3 py-1.5 rounded-lg bg-[#1d261e] border border-[#324034] text-xs text-[#f0ece1] hover:bg-[#253026]">
+        Close ✕
+      </button>
+      <img id="chat-photo-modal-img" src="" alt="Shared study photo" class="max-h-[82vh] max-w-full rounded-xl border border-[#324034] shadow-2xl object-contain" />
+    </div>
+  </div>
 
   <!-- Toast Notifications -->
   <div id="toast-area" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs"></div>
@@ -1089,7 +1130,9 @@
           memberId: c.memberId,
           senderName: c.senderName,
           senderPost: c.senderPost || 'Villager',
-          text: c.text,
+          text: c.text || '',
+          mediaType: c.mediaType || 'none',
+          mediaData: c.mediaData || null,
           createdAt: c.createdAt,
         }));
 
@@ -1123,7 +1166,12 @@
           if (newest.id > prevLastChatId && prevLastChatId > 0 && state.currentView !== 'chat') {
             unreadChatCount += 1;
             if (!meNow || newest.memberId !== meNow.id) {
-              notify(`💬 ${newest.senderName}: ${newest.text.slice(0, 60)}`);
+              const previewText = newest.mediaType === 'image'
+                ? (newest.text ? `📷 ${newest.text}` : '📷 Sent a photo')
+                : newest.mediaType === 'audio'
+                ? (newest.text ? `🎤 ${newest.text}` : '🎤 Sent a voice note')
+                : newest.text;
+              notify(`💬 ${newest.senderName}: ${previewText.slice(0, 60)}`);
             }
           }
         }
@@ -2477,20 +2525,182 @@
         notify(`Kicked ${target.name} out of the Village!`);
       }
 
-      function sendVillageChat(text) {
+      let pendingChatMedia = null; // { type: 'image' | 'audio', data: string, label: string }
+      let chatRecorder = null;
+      let chatRecChunks = [];
+      let chatRecStream = null;
+      let chatRecTimerId = null;
+      let chatRecSecs = 0;
+      let chatRecCancelFlag = false;
+
+      function setPendingChatMedia(media) {
+        pendingChatMedia = media;
+        const bar = $('chat-attach-bar');
+        const prev = $('chat-attach-preview');
+        if (!bar || !prev) return;
+        if (!media) {
+          bar.classList.add('hidden');
+          prev.innerHTML = '';
+          return;
+        }
+        bar.classList.remove('hidden');
+        if (media.type === 'image') {
+          prev.innerHTML = `
+            <img src="${media.data}" alt="Preview" class="w-11 h-11 rounded-lg object-cover border border-[#324034] shrink-0" />
+            <div class="min-w-0">
+              <strong class="block text-[#d6a456] truncate">Photo Ready</strong>
+              <span class="text-[11px] text-[#a6b0a4] truncate block">${esc(media.label || 'Compressed study photo')}</span>
+            </div>
+          `;
+        } else if (media.type === 'audio') {
+          prev.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="text-[#7bc47f] font-semibold shrink-0">🎤 Voice Note Ready</span>
+              <audio controls src="${media.data}" class="h-8 max-w-[230px]"></audio>
+            </div>
+          `;
+        }
+      }
+
+      function compressPhotoFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read photo file.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image file.'));
+            img.onload = () => {
+              const maxDim = 760;
+              let w = img.width || 640;
+              let h = img.height || 480;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.max(1, Math.round(w * ratio));
+                h = Math.max(1, Math.round(h * ratio));
+              }
+              const c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              let out = c.toDataURL('image/jpeg', 0.74);
+              if (out.length > 320000) out = c.toDataURL('image/jpeg', 0.56);
+              if (out.length > 350000) {
+                c.width = Math.round(w * 0.7);
+                c.height = Math.round(h * 0.7);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                out = c.toDataURL('image/jpeg', 0.5);
+              }
+              resolve(out);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function stopVoiceTracks() {
+        if (chatRecTimerId) { clearInterval(chatRecTimerId); chatRecTimerId = null; }
+        if (chatRecStream) {
+          try { chatRecStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+          chatRecStream = null;
+        }
+        const recBar = $('chat-rec-bar');
+        if (recBar) recBar.classList.add('hidden');
+        const vBtn = $('btn-chat-voice');
+        if (vBtn) vBtn.classList.remove('border-[#e05252]', 'text-[#f2a69e]');
+      }
+
+      async function startVoiceRecording() {
+        if (chatRecorder && chatRecorder.state === 'recording') {
+          chatRecCancelFlag = false;
+          chatRecorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          notify('Mic recording unavailable here — pick an audio file instead!');
+          $('inp-chat-audio-file')?.click();
+          return;
+        }
+        try {
+          chatRecStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+          const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+          const recOpts = chosenMime
+            ? { mimeType: chosenMime, audioBitsPerSecond: 24000 }
+            : { audioBitsPerSecond: 24000 };
+          chatRecChunks = [];
+          chatRecCancelFlag = false;
+          chatRecSecs = 0;
+          chatRecorder = new MediaRecorder(chatRecStream, recOpts);
+          chatRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) chatRecChunks.push(ev.data);
+          };
+          chatRecorder.onstop = () => {
+            const wasCancelled = chatRecCancelFlag;
+            const mime = (chatRecorder && chatRecorder.mimeType) || chosenMime || 'audio/webm';
+            const dur = chatRecSecs;
+            stopVoiceTracks();
+            chatRecorder = null;
+            if (wasCancelled || !chatRecChunks.length) return;
+            const blob = new Blob(chatRecChunks, { type: mime });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const dataUrl = String(reader.result || '');
+              if (!dataUrl.startsWith('data:audio/')) {
+                return notify('Could not encode voice note audio.');
+              }
+              if (dataUrl.length > 360000) {
+                return notify('Voice note too large — please keep it under 25 seconds.');
+              }
+              setPendingChatMedia({ type: 'audio', data: dataUrl, label: `Voice Note (${dur}s)` });
+              notify(`Voice note recorded (${dur}s) — click Send!`);
+            };
+            reader.readAsDataURL(blob);
+          };
+          chatRecorder.start();
+          const recBar = $('chat-rec-bar');
+          if (recBar) recBar.classList.remove('hidden');
+          const vBtn = $('btn-chat-voice');
+          if (vBtn) vBtn.classList.add('border-[#e05252]', 'text-[#f2a69e]');
+          if ($('chat-rec-timer')) $('chat-rec-timer').textContent = '0:00';
+          chatRecTimerId = setInterval(() => {
+            chatRecSecs += 1;
+            const s = String(chatRecSecs).padStart(2, '0');
+            if ($('chat-rec-timer')) $('chat-rec-timer').textContent = `0:${s}`;
+            if (chatRecSecs >= 30 && chatRecorder && chatRecorder.state === 'recording') {
+              chatRecCancelFlag = false;
+              chatRecorder.stop();
+            }
+          }, 1000);
+        } catch (err) {
+          stopVoiceTracks();
+          notify('Microphone blocked — you can attach an audio clip or allow mic permission.');
+        }
+      }
+
+      function sendVillageChat(text, media = null) {
         const clean = String(text || '').trim();
-        if (!clean) return;
+        const mediaType = media && (media.type === 'image' || media.type === 'audio') ? media.type : 'none';
+        const mediaData = mediaType !== 'none' ? media.data : null;
+        if (!clean && !mediaData) return;
         const me = getMe();
         if (serverLive && serverSession) {
+          const submitBtn = $('btn-chat-submit');
+          if (submitBtn) submitBtn.disabled = true;
           serverApi('/chat', {
             villageId: serverSession.villageId,
             memberId: serverSession.memberId,
             text: clean,
+            mediaType,
+            mediaData,
           }).then((res) => {
+            setPendingChatMedia(null);
             applyServerSnapshot(res.snapshot, serverSession.memberId, false);
             const cList = $('chat-messages-list');
             if (cList) cList.scrollTop = cList.scrollHeight;
-          }).catch((err) => notify(err.message));
+          }).catch((err) => notify(err.message))
+            .finally(() => { if (submitBtn) submitBtn.disabled = false; });
           return;
         }
         state.chats.push({
@@ -2499,8 +2709,11 @@
           senderName: me.name,
           senderPost: me.post,
           text: clean.slice(0, 280),
+          mediaType,
+          mediaData,
           createdAt: new Date().toISOString(),
         });
+        setPendingChatMedia(null);
         refreshAllDom();
         saveState();
         const cList = $('chat-messages-list');
@@ -2727,6 +2940,14 @@
               const mine = me && c.memberId === me.id;
               const bubble = document.createElement('div');
               bubble.className = `flex flex-col ${mine ? 'items-end' : 'items-start'}`;
+              const hasImg = c.mediaType === 'image' && c.mediaData && String(c.mediaData).startsWith('data:image/');
+              const hasAudio = c.mediaType === 'audio' && c.mediaData && String(c.mediaData).startsWith('data:audio/');
+              const mediaHtml = hasImg
+                ? `<div class="mt-1.5"><img src="${c.mediaData}" data-zoom-img="1" alt="Study photo" class="max-h-56 max-w-full rounded-lg border border-[#324034] cursor-zoom-in object-cover" /></div>`
+                : hasAudio
+                ? `<div class="mt-1.5 flex items-center gap-2"><span class="text-[#7bc47f] text-[11px] shrink-0">🎤</span><audio controls preload="metadata" src="${c.mediaData}" class="h-8 max-w-[240px]"></audio></div>`
+                : '';
+              const textHtml = c.text ? `<p class="leading-relaxed break-words ${hasImg || hasAudio ? 'mt-1.5' : ''}">${esc(c.text)}</p>` : '';
               bubble.innerHTML = `
                 <div class="max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs border ${
                   mine
@@ -2738,10 +2959,21 @@
                     <span class="px-1.5 py-px rounded bg-[#253026] text-[#a6b0a4] text-[10px]">${esc(c.senderPost || 'Villager')}</span>
                     <span class="text-[#788479] font-mono text-[10px]">${formatChatTime(c.createdAt)}</span>
                   </div>
-                  <p class="leading-relaxed break-words">${esc(c.text)}</p>
+                  ${mediaHtml}
+                  ${textHtml}
                 </div>
               `;
               cList.appendChild(bubble);
+            });
+            cList.querySelectorAll('[data-zoom-img]').forEach((imgEl) => {
+              imgEl.addEventListener('click', () => {
+                const modal = $('chat-photo-modal');
+                const modalImg = $('chat-photo-modal-img');
+                if (modal && modalImg) {
+                  modalImg.src = imgEl.src;
+                  modal.classList.remove('hidden');
+                }
+              });
             });
             cList.scrollTop = cList.scrollHeight;
           }
@@ -2872,15 +3104,78 @@
           });
         }
 
-        // Live Village Chat Composer + Quick Chips
+        // Live Village Chat Composer + Photo Upload + Voice Recorder + Quick Chips
+        if ($('btn-chat-photo') && $('inp-chat-photo')) {
+          $('btn-chat-photo').addEventListener('click', () => $('inp-chat-photo').click());
+          $('inp-chat-photo').addEventListener('change', (ev) => {
+            const file = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!file) return;
+            compressPhotoFile(file)
+              .then((dataUrl) => {
+                setPendingChatMedia({ type: 'image', data: dataUrl, label: file.name || 'Study Photo' });
+                notify('Photo attached — add an optional caption or click Send!');
+              })
+              .catch((err) => notify(err.message));
+          });
+        }
+        if ($('inp-chat-audio-file')) {
+          $('inp-chat-audio-file').addEventListener('change', (ev) => {
+            const file = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!file) return;
+            if (file.size > 270000) return notify('Audio clip too large — please keep it under ~260 KB.');
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const dataUrl = String(reader.result || '');
+              if (!dataUrl.startsWith('data:audio/')) return notify('Invalid audio file.');
+              setPendingChatMedia({ type: 'audio', data: dataUrl, label: file.name || 'Voice Note' });
+              notify('Audio clip attached — click Send!');
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+        if ($('btn-chat-voice')) {
+          $('btn-chat-voice').addEventListener('click', () => startVoiceRecording());
+        }
+        if ($('btn-chat-rec-stop')) {
+          $('btn-chat-rec-stop').addEventListener('click', () => {
+            if (chatRecorder && chatRecorder.state === 'recording') {
+              chatRecCancelFlag = false;
+              chatRecorder.stop();
+            }
+          });
+        }
+        if ($('btn-chat-rec-cancel')) {
+          $('btn-chat-rec-cancel').addEventListener('click', () => {
+            if (chatRecorder && chatRecorder.state === 'recording') {
+              chatRecCancelFlag = true;
+              chatRecorder.stop();
+            } else {
+              stopVoiceTracks();
+            }
+            notify('Voice recording cancelled.');
+          });
+        }
+        if ($('btn-chat-clear-attach')) {
+          $('btn-chat-clear-attach').addEventListener('click', () => setPendingChatMedia(null));
+        }
+        if ($('btn-close-photo-modal') && $('chat-photo-modal')) {
+          const closePhotoModal = () => $('chat-photo-modal').classList.add('hidden');
+          $('btn-close-photo-modal').addEventListener('click', closePhotoModal);
+          $('chat-photo-modal').addEventListener('click', (ev) => {
+            if (ev.target === $('chat-photo-modal')) closePhotoModal();
+          });
+        }
         if ($('form-chat-send')) {
           $('form-chat-send').addEventListener('submit', (e) => {
             e.preventDefault();
             const inp = $('inp-chat-text');
             const text = inp.value.trim();
-            if (!text) return;
+            if (!text && !pendingChatMedia) return;
+            const mediaToSend = pendingChatMedia;
             inp.value = '';
-            sendVillageChat(text);
+            sendVillageChat(text, mediaToSend);
           });
         }
         document.querySelectorAll('.chat-quick-btn').forEach((btn) => {

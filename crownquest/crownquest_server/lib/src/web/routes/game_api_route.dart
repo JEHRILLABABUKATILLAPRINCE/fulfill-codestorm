@@ -330,6 +330,8 @@ class GameApiModule extends Route {
         villageId: _toInt(body['villageId'], 0),
         memberId: _toInt(body['memberId'], 0),
         text: (body['text'] ?? '').toString(),
+        mediaType: (body['mediaType'] ?? 'none').toString(),
+        mediaData: body['mediaData']?.toString(),
       );
       return _jsonOk(_serializeSnapshot(snap));
     } catch (e) {

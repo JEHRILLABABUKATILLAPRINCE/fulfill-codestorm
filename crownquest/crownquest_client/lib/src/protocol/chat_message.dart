@@ -21,8 +21,11 @@ abstract class ChatMessage
     required this.senderName,
     String? senderPost,
     required this.text,
+    String? mediaType,
+    this.mediaData,
     DateTime? createdAt,
   }) : senderPost = senderPost ?? 'Villager',
+       mediaType = mediaType ?? 'none',
        createdAt = createdAt ?? DateTime.now();
 
   factory ChatMessage({
@@ -32,6 +35,8 @@ abstract class ChatMessage
     required String senderName,
     String? senderPost,
     required String text,
+    String? mediaType,
+    String? mediaData,
     DateTime? createdAt,
   }) = _ChatMessageImpl;
 
@@ -43,6 +48,8 @@ abstract class ChatMessage
       senderName: jsonSerialization['senderName'] as String,
       senderPost: jsonSerialization['senderPost'] as String?,
       text: jsonSerialization['text'] as String,
+      mediaType: jsonSerialization['mediaType'] as String?,
+      mediaData: jsonSerialization['mediaData'] as String?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -64,6 +71,10 @@ abstract class ChatMessage
 
   String text;
 
+  String mediaType;
+
+  String? mediaData;
+
   DateTime createdAt;
 
   /// Returns a shallow copy of this [ChatMessage]
@@ -76,6 +87,8 @@ abstract class ChatMessage
     String? senderName,
     String? senderPost,
     String? text,
+    String? mediaType,
+    String? mediaData,
     DateTime? createdAt,
   });
   @override
@@ -88,6 +101,8 @@ abstract class ChatMessage
       'senderName': senderName,
       'senderPost': senderPost,
       'text': text,
+      'mediaType': mediaType,
+      if (mediaData != null) 'mediaData': mediaData,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -102,6 +117,8 @@ abstract class ChatMessage
       'senderName': senderName,
       'senderPost': senderPost,
       'text': text,
+      'mediaType': mediaType,
+      if (mediaData != null) 'mediaData': mediaData,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -122,6 +139,8 @@ class _ChatMessageImpl extends ChatMessage {
     required String senderName,
     String? senderPost,
     required String text,
+    String? mediaType,
+    String? mediaData,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -130,6 +149,8 @@ class _ChatMessageImpl extends ChatMessage {
          senderName: senderName,
          senderPost: senderPost,
          text: text,
+         mediaType: mediaType,
+         mediaData: mediaData,
          createdAt: createdAt,
        );
 
@@ -144,6 +165,8 @@ class _ChatMessageImpl extends ChatMessage {
     String? senderName,
     String? senderPost,
     String? text,
+    String? mediaType,
+    Object? mediaData = _Undefined,
     DateTime? createdAt,
   }) {
     return ChatMessage(
@@ -153,6 +176,8 @@ class _ChatMessageImpl extends ChatMessage {
       senderName: senderName ?? this.senderName,
       senderPost: senderPost ?? this.senderPost,
       text: text ?? this.text,
+      mediaType: mediaType ?? this.mediaType,
+      mediaData: mediaData is String? ? mediaData : this.mediaData,
       createdAt: createdAt ?? this.createdAt,
     );
   }

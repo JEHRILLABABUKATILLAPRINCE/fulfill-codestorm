@@ -1171,20 +1171,45 @@ class GameEngineService {
     return buildAndBroadcastSnapshot(session, villageId);
   }
 
-  /// Posts a real-time Village Chat message persisted in PostgreSQL and streamed via SSE/WebSockets.
+  /// Posts a real-time Village Chat message (text, compressed photo, or voice note)
+  /// persisted in PostgreSQL and streamed via SSE/WebSockets.
   static Future<VillageSnapshot> sendChatMessage(
     Session session, {
     required int villageId,
     required int memberId,
     required String text,
+    String mediaType = 'none',
+    String? mediaData,
   }) async {
     final village = await Village.db.findById(session, villageId);
     final member = await VillageMember.db.findById(session, memberId);
     if (village == null || member == null || member.villageId != villageId) {
       throw GameException(message: 'Village or scholar not found.');
     }
+
     final cleanText = text.trim();
-    if (cleanText.isEmpty) {
+    final normalizedType = (mediaType == 'image' || mediaType == 'audio') ? mediaType : 'none';
+    String? cleanMedia;
+
+    if (normalizedType != 'none') {
+      final raw = (mediaData ?? '').trim();
+      final validPrefix = normalizedType == 'image'
+          ? raw.startsWith('data:image/')
+          : raw.startsWith('data:audio/');
+      if (!validPrefix) {
+        throw GameException(message: 'Invalid $normalizedType attachment format.');
+      }
+      if (raw.length > 380000) {
+        throw GameException(
+          message: normalizedType == 'image'
+              ? 'Photo is too large after compression. Please pick a smaller image.'
+              : 'Voice note is too long. Please keep voice messages under 30 seconds.',
+        );
+      }
+      cleanMedia = raw;
+    }
+
+    if (cleanText.isEmpty && cleanMedia == null) {
       throw GameException(message: 'Message cannot be empty.');
     }
     final clipped = cleanText.length > 280 ? cleanText.substring(0, 280) : cleanText;
@@ -1197,6 +1222,8 @@ class GameEngineService {
         senderName: member.playerName,
         senderPost: member.royalTitle,
         text: clipped,
+        mediaType: normalizedType,
+        mediaData: cleanMedia,
         createdAt: DateTime.now().toUtc(),
       ),
     );
