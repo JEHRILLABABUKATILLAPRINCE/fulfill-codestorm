@@ -202,6 +202,20 @@ class EndpointVillage extends _isc.EndpointRef {
     },
   );
 
+  _ida.Future<_i4xl8kd8.VillageSnapshot> setChatEnabled({
+    required int villageId,
+    required int actorMemberId,
+    required bool enabled,
+  }) => caller.callServerEndpoint<_i4xl8kd8.VillageSnapshot>(
+    'village',
+    'setChatEnabled',
+    {
+      'villageId': villageId,
+      'actorMemberId': actorMemberId,
+      'enabled': enabled,
+    },
+  );
+
   /// Live WebSocket stream broadcasting instant Royal Darbar coronations, Boss HP drops,
   /// and squad focus updates to all connected clients in the Village.
   _ida.Stream<_i4xl8kd8.VillageSnapshot> watchVillage(int villageId) =>

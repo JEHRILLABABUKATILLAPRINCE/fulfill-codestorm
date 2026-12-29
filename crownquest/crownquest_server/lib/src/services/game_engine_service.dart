@@ -105,6 +105,10 @@ class GameEngineService {
       lastTaskAt: now,
     );
     founder = await VillageMember.db.insertRow(session, founder);
+    village = await Village.db.updateRow(
+      session,
+      village.copyWith(founderMemberId: founder.id, chatEnabled: true),
+    );
 
     // Seed initial tactical study missions so the player has immediate targets
     final starterMissions = <QuestMission>[
@@ -410,6 +414,11 @@ class GameEngineService {
         heroMemberId = inserted.id!;
       }
     }
+
+    village = await Village.db.updateRow(
+      session,
+      village.copyWith(founderMemberId: heroMemberId, chatEnabled: true),
+    );
 
     await recalculateRoyalHierarchy(session, villageId, emitCoronationEvent: false);
 
@@ -1111,7 +1120,20 @@ class GameEngineService {
     return buildAndBroadcastSnapshot(session, villageId);
   }
 
-  /// Kicks / removes another member from a multiplayer Squad Village, freeing their plot & recalculating ranks.
+  static Future<int?> _resolveAdminMemberId(
+    Session session,
+    Village village,
+  ) async {
+    if (village.founderMemberId != null) return village.founderMemberId;
+    final earliest = await VillageMember.db.findFirstRow(
+      session,
+      where: (t) => t.villageId.equals(village.id!),
+      orderBy: (t) => t.id.asc(),
+    );
+    return earliest?.id;
+  }
+
+  /// Kicks / removes another member from a multiplayer Squad Village (Village Admin / Founder ONLY).
   static Future<VillageSnapshot> kickMember(
     Session session, {
     required int villageId,
@@ -1123,6 +1145,12 @@ class GameEngineService {
     if (village.mode == 'solo' || village.maxMembers <= 1) {
       throw GameException(message: 'Kick Out is only available in Multiplayer Squad Villages.');
     }
+    final adminId = await _resolveAdminMemberId(session, village);
+    if (adminId == null || actorMemberId != adminId) {
+      throw GameException(
+        message: 'Only the Village Admin (Founder) can kick residents out of ${village.name}.',
+      );
+    }
     if (actorMemberId == targetMemberId) {
       throw GameException(message: 'You cannot kick yourself out of your Village.');
     }
@@ -1130,7 +1158,7 @@ class GameEngineService {
     final actor = await VillageMember.db.findById(session, actorMemberId);
     final target = await VillageMember.db.findById(session, targetMemberId);
     if (actor == null || actor.villageId != villageId || actor.isDetached) {
-      throw GameException(message: 'Active member session required to manage residents.');
+      throw GameException(message: 'Active Admin session required to manage residents.');
     }
     if (target == null || target.villageId != villageId || target.isDetached) {
       throw GameException(message: 'Resident is already removed from this Village.');
@@ -1153,7 +1181,7 @@ class GameEngineService {
       villageId: villageId,
       eventType: 'kick',
       actorName: actor.playerName,
-      headline: '${actor.playerName} kicked ${target.playerName} out of ${village.name} — 1 house plot opened!',
+      headline: 'Admin ${actor.playerName} kicked ${target.playerName} out of ${village.name} — 1 house plot opened!',
     );
 
     await ChatMessage.db.insertRow(
@@ -1162,8 +1190,60 @@ class GameEngineService {
         villageId: villageId,
         memberId: actor.id!,
         senderName: actor.playerName,
-        senderPost: actor.royalTitle,
-        text: 'Removed ${target.playerName} from the Village.',
+        senderPost: 'Admin',
+        text: 'Admin removed ${target.playerName} from the Village.',
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    return buildAndBroadcastSnapshot(session, villageId);
+  }
+
+  /// Turns Village Chat ON or OFF (Village Admin / Founder ONLY).
+  static Future<VillageSnapshot> setChatEnabled(
+    Session session, {
+    required int villageId,
+    required int actorMemberId,
+    required bool enabled,
+  }) async {
+    final village = await Village.db.findById(session, villageId);
+    if (village == null) throw GameException(message: 'Village not found.');
+    final adminId = await _resolveAdminMemberId(session, village);
+    if (adminId == null || actorMemberId != adminId) {
+      throw GameException(
+        message: 'Only the Village Admin (Founder) can turn Village Chat ON or OFF.',
+      );
+    }
+    final actor = await VillageMember.db.findById(session, actorMemberId);
+    if (actor == null || actor.villageId != villageId) {
+      throw GameException(message: 'Admin member not found.');
+    }
+
+    await Village.db.updateRow(
+      session,
+      village.copyWith(chatEnabled: enabled, founderMemberId: adminId),
+    );
+
+    await _logEvent(
+      session,
+      villageId: villageId,
+      eventType: 'admin',
+      actorName: actor.playerName,
+      headline: enabled
+          ? 'Admin ${actor.playerName} turned Village Chat ON.'
+          : 'Admin ${actor.playerName} turned Village Chat OFF (Focus Lock active).',
+    );
+
+    await ChatMessage.db.insertRow(
+      session,
+      ChatMessage(
+        villageId: villageId,
+        memberId: actor.id!,
+        senderName: actor.playerName,
+        senderPost: 'Admin',
+        text: enabled
+            ? 'Village Chat is now ON — feel free to coordinate your study blocks!'
+            : 'Village Chat is now OFF (Focus Mode). Only the Village Admin can post announcements.',
         createdAt: DateTime.now().toUtc(),
       ),
     );
@@ -1185,6 +1265,16 @@ class GameEngineService {
     final member = await VillageMember.db.findById(session, memberId);
     if (village == null || member == null || member.villageId != villageId) {
       throw GameException(message: 'Village or scholar not found.');
+    }
+    if (member.isDetached) {
+      throw GameException(message: 'Removed or detached scholars cannot post in Village Chat.');
+    }
+
+    final adminId = await _resolveAdminMemberId(session, village);
+    if (!village.chatEnabled && member.id != adminId) {
+      throw GameException(
+        message: 'Village Chat is currently turned OFF by the Village Admin.',
+      );
     }
 
     final cleanText = text.trim();
@@ -1220,7 +1310,7 @@ class GameEngineService {
         villageId: villageId,
         memberId: member.id!,
         senderName: member.playerName,
-        senderPost: member.royalTitle,
+        senderPost: member.id == adminId ? '${member.royalTitle} · Admin' : member.royalTitle,
         text: clipped,
         mediaType: normalizedType,
         mediaData: cleanMedia,

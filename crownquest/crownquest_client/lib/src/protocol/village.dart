@@ -38,6 +38,8 @@ abstract class Village
     int? commonQuestTargetMins,
     int? commonQuestProgressMins,
     String? status,
+    this.founderMemberId,
+    bool? chatEnabled,
     DateTime? createdAt,
     DateTime? lastActivityAt,
   }) : mode = mode ?? 'squad',
@@ -62,6 +64,7 @@ abstract class Village
        commonQuestTargetMins = commonQuestTargetMins ?? 300,
        commonQuestProgressMins = commonQuestProgressMins ?? 0,
        status = status ?? 'active',
+       chatEnabled = chatEnabled ?? true,
        createdAt = createdAt ?? DateTime.now(),
        lastActivityAt = lastActivityAt ?? DateTime.now();
 
@@ -89,6 +92,8 @@ abstract class Village
     int? commonQuestTargetMins,
     int? commonQuestProgressMins,
     String? status,
+    int? founderMemberId,
+    bool? chatEnabled,
     DateTime? createdAt,
     DateTime? lastActivityAt,
   }) = _VillageImpl;
@@ -119,6 +124,10 @@ abstract class Village
       commonQuestProgressMins:
           jsonSerialization['commonQuestProgressMins'] as int?,
       status: jsonSerialization['status'] as String?,
+      founderMemberId: jsonSerialization['founderMemberId'] as int?,
+      chatEnabled: jsonSerialization['chatEnabled'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['chatEnabled']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -179,6 +188,10 @@ abstract class Village
 
   String status;
 
+  int? founderMemberId;
+
+  bool chatEnabled;
+
   DateTime createdAt;
 
   DateTime lastActivityAt;
@@ -210,6 +223,8 @@ abstract class Village
     int? commonQuestTargetMins,
     int? commonQuestProgressMins,
     String? status,
+    int? founderMemberId,
+    bool? chatEnabled,
     DateTime? createdAt,
     DateTime? lastActivityAt,
   });
@@ -240,6 +255,8 @@ abstract class Village
       'commonQuestTargetMins': commonQuestTargetMins,
       'commonQuestProgressMins': commonQuestProgressMins,
       'status': status,
+      if (founderMemberId != null) 'founderMemberId': founderMemberId,
+      'chatEnabled': chatEnabled,
       'createdAt': createdAt.toJson(),
       'lastActivityAt': lastActivityAt.toJson(),
     };
@@ -272,6 +289,8 @@ abstract class Village
       'commonQuestTargetMins': commonQuestTargetMins,
       'commonQuestProgressMins': commonQuestProgressMins,
       'status': status,
+      if (founderMemberId != null) 'founderMemberId': founderMemberId,
+      'chatEnabled': chatEnabled,
       'createdAt': createdAt.toJson(),
       'lastActivityAt': lastActivityAt.toJson(),
     };
@@ -310,6 +329,8 @@ class _VillageImpl extends Village {
     int? commonQuestTargetMins,
     int? commonQuestProgressMins,
     String? status,
+    int? founderMemberId,
+    bool? chatEnabled,
     DateTime? createdAt,
     DateTime? lastActivityAt,
   }) : super._(
@@ -336,6 +357,8 @@ class _VillageImpl extends Village {
          commonQuestTargetMins: commonQuestTargetMins,
          commonQuestProgressMins: commonQuestProgressMins,
          status: status,
+         founderMemberId: founderMemberId,
+         chatEnabled: chatEnabled,
          createdAt: createdAt,
          lastActivityAt: lastActivityAt,
        );
@@ -368,6 +391,8 @@ class _VillageImpl extends Village {
     int? commonQuestTargetMins,
     int? commonQuestProgressMins,
     String? status,
+    Object? founderMemberId = _Undefined,
+    bool? chatEnabled,
     DateTime? createdAt,
     DateTime? lastActivityAt,
   }) {
@@ -397,6 +422,10 @@ class _VillageImpl extends Village {
       commonQuestProgressMins:
           commonQuestProgressMins ?? this.commonQuestProgressMins,
       status: status ?? this.status,
+      founderMemberId: founderMemberId is int?
+          ? founderMemberId
+          : this.founderMemberId,
+      chatEnabled: chatEnabled ?? this.chatEnabled,
       createdAt: createdAt ?? this.createdAt,
       lastActivityAt: lastActivityAt ?? this.lastActivityAt,
     );

@@ -455,6 +455,37 @@ class Endpoints extends _is.EndpointDispatch {
                     mediaData: params['mediaData'],
                   ),
         ),
+        'setChatEnabled': _is.MethodConnector(
+          name: 'setChatEnabled',
+          params: {
+            'villageId': _is.ParameterDescription(
+              name: 'villageId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'actorMemberId': _is.ParameterDescription(
+              name: 'actorMemberId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'enabled': _is.ParameterDescription(
+              name: 'enabled',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['village'] as _i7km3t90.VillageEndpoint)
+                  .setChatEnabled(
+                    session,
+                    villageId: params['villageId'],
+                    actorMemberId: params['actorMemberId'],
+                    enabled: params['enabled'],
+                  ),
+        ),
         'watchVillage': _is.MethodStreamConnector(
           name: 'watchVillage',
           params: {

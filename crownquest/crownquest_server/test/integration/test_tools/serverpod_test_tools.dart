@@ -621,6 +621,43 @@ class _VillageEndpoint {
     });
   }
 
+  _ida.Future<_ixd3nlof.VillageSnapshot> setChatEnabled(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int villageId,
+    required int actorMemberId,
+    required bool enabled,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'village',
+            method: 'setChatEnabled',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'village',
+          methodName: 'setChatEnabled',
+          parameters: _ist.testObjectToJson({
+            'villageId': villageId,
+            'actorMemberId': actorMemberId,
+            'enabled': enabled,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ixd3nlof.VillageSnapshot>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Stream<_ixd3nlof.VillageSnapshot> watchVillage(
     _ist.TestSessionBuilder sessionBuilder,
     int villageId,

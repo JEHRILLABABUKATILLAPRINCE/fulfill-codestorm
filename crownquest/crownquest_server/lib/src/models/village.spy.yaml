@@ -23,5 +23,7 @@ fields:
   commonQuestTargetMins: int, default=300
   commonQuestProgressMins: int, default=0
   status: String, default='active'
+  founderMemberId: int?
+  chatEnabled: bool, default=true
   createdAt: DateTime, default=now
   lastActivityAt: DateTime, default=now

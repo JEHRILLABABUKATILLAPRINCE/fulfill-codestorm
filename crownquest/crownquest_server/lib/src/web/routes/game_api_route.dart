@@ -33,6 +33,7 @@ class GameApiModule extends Route {
       ..post('/profile', _updateProfile)
       ..post('/kick', _kickMember)
       ..post('/chat', _sendChat)
+      ..post('/chat-toggle', _toggleChat)
       ..post('/upgrade', _upgradeStructure)
       ..post('/simulate', _simulateTimeSkip);
   }
@@ -332,6 +333,22 @@ class GameApiModule extends Route {
         text: (body['text'] ?? '').toString(),
         mediaType: (body['mediaType'] ?? 'none').toString(),
         mediaData: body['mediaData']?.toString(),
+      );
+      return _jsonOk(_serializeSnapshot(snap));
+    } catch (e) {
+      return _jsonError(e);
+    }
+  }
+
+  Future<Result> _toggleChat(Request request) async {
+    try {
+      final session = await request.session;
+      final body = await _readJson(request);
+      final snap = await GameEngineService.setChatEnabled(
+        session,
+        villageId: _toInt(body['villageId'], 0),
+        actorMemberId: _toInt(body['actorMemberId'] ?? body['memberId'], 0),
+        enabled: body['enabled'] == true,
       );
       return _jsonOk(_serializeSnapshot(snap));
     } catch (e) {

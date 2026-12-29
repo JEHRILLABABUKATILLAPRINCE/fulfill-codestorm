@@ -25,8 +25,10 @@ Plain study timers lack social accountability, while noisy gamified apps break d
   - Edit your display name, gender/royal path, study bio tag, and village name live from the **Profile & Room** tab (or the quick **Edit Name & Profile** button).
 - **Live Village Chat (`#village-hall`) with Photo & Voice Notes:**
   - Real-time squad messaging with **text, compressed study photos (click-to-zoom lightbox), and 30-second voice notes**, persisted in PostgreSQL (`chat_message`) and pushed instantly to all connected browsers via **Serverpod Server-Sent Events (SSE)** + unread notifications & quick Pomodoro status chips.
-- **Squad Roster Management (Kick Out):**
-  - Kick inactive or unwanted members out of multiplayer villages directly from the **Posts** leaderboard, **Scholar Profile Inspector**, or **Chat Roster** — instantly freeing a house plot and recalculating ranks across all live tabs.
+- **Village Admin (Founder) Controls:**
+  - The member who creates a Village is automatically assigned as **Village Admin** (`founderMemberId`), enforced on the Serverpod backend and PostgreSQL.
+  - **Admin-Only Kick Out:** Only the Village Admin can kick residents out from the **Posts** leaderboard, **Scholar Profile Inspector**, or **Chat Roster** — instantly freeing a house plot and recalculating ranks live.
+  - **Admin-Only Chat ON / OFF (Focus Lock):** The Village Admin can toggle Village Chat **OFF** during intense exam/study blocks (pausing member chat while allowing Admin announcements) and turn it back **ON** anytime.
 - **PCMB Study Studio & Daily Break Budget:**
   - Pomodoro (25m), Deep Work (50m), and Open Stopwatch modes, Web Audio ambient soundscapes (Soft Rain / Forest Wind), auto-saving Revision Notes, and a restorative Daily Break Budget.
 - **1-Day & 7-Day Inactivity Siege Engine:**

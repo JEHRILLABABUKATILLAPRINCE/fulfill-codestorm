@@ -10,6 +10,7 @@ village:
   - updateProfile:
   - kickMember:
   - sendChatMessage:
+  - setChatEnabled:
   - watchVillage:
 greeting:
   - hello:

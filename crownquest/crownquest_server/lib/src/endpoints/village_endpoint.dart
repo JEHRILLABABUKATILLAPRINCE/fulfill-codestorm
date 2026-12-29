@@ -180,6 +180,20 @@ class VillageEndpoint extends Endpoint {
     );
   }
 
+  Future<VillageSnapshot> setChatEnabled(
+    Session session, {
+    required int villageId,
+    required int actorMemberId,
+    required bool enabled,
+  }) {
+    return GameEngineService.setChatEnabled(
+      session,
+      villageId: villageId,
+      actorMemberId: actorMemberId,
+      enabled: enabled,
+    );
+  }
+
   /// Live WebSocket stream broadcasting instant Royal Darbar coronations, Boss HP drops,
   /// and squad focus updates to all connected clients in the Village.
   Stream<VillageSnapshot> watchVillage(Session session, int villageId) async* {

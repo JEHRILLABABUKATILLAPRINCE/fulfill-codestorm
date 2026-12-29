@@ -609,14 +609,26 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <!-- Main Chat Feed + Composer -->
         <div class="lg:col-span-8 f-card flex flex-col overflow-hidden" style="min-height: 470px;">
-          <div class="px-4 py-3 bg-[#182019] border-b border-[#324034] flex items-center justify-between text-xs">
-            <span class="font-semibold text-[#f0ece1]">#village-hall</span>
-            <span class="text-[#a6b0a4]" id="chat-room-label">Invite Code: GRN84K</span>
+          <div class="px-4 py-3 bg-[#182019] border-b border-[#324034] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-[#f0ece1]">#village-hall</span>
+              <span id="chat-status-pill" class="px-2 py-0.5 rounded bg-[#253026] border border-[#324034] text-[10px] font-semibold text-[#7bc47f]">Chat ON</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[#a6b0a4]" id="chat-room-label">Invite Code: GRN84K</span>
+              <button id="btn-admin-chat-toggle" type="button" class="hidden px-2.5 py-1 rounded-lg bg-[#2b241d] hover:bg-[#3a3026] border border-[#5e4b34] text-[#d6a456] text-[11px] font-semibold transition">
+                Turn Chat OFF
+              </button>
+            </div>
+          </div>
+
+          <div id="chat-locked-banner" class="hidden px-4 py-2 bg-[#2b241d] border-b border-[#5e4b34] text-[11.5px] text-[#f0ece1]/90 flex items-center justify-between gap-2">
+            <span id="chat-locked-text">Village Chat is turned OFF by the Admin (Focus Mode). Only the Village Admin can send announcements.</span>
           </div>
 
           <div id="chat-messages-list" class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[360px]"></div>
 
-          <div class="px-4 py-2.5 bg-[#161d17] border-t border-[#324034]/70 flex flex-wrap gap-1.5">
+          <div id="chat-quick-bar" class="px-4 py-2.5 bg-[#161d17] border-t border-[#324034]/70 flex flex-wrap gap-1.5">
             <button type="button" data-quick-chat="Starting a 25m Pomodoro block now — join me!" class="chat-quick-btn px-2.5 py-1 rounded-md bg-[#1d261e] hover:bg-[#253026] border border-[#324034] text-[11px] text-[#a6b0a4] hover:text-[#f0ece1]">
               Starting 25m Focus
             </button>
@@ -669,7 +681,7 @@
           </form>
         </div>
 
-        <!-- Squad Roster Sidebar with Streaks & Quick Kick -->
+        <!-- Squad Roster Sidebar with Streaks & Admin Kick -->
         <div class="lg:col-span-4 f-card p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold">Squad Streaks &amp; Presence</h2>
@@ -694,6 +706,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h2 id="prof-display-name" class="text-lg font-bold">Prince</h2>
+                <span id="prof-admin-badge" class="hidden px-2 py-0.5 rounded bg-[#d6a456] text-[#17120b] text-xs font-bold">Village Admin</span>
                 <span id="prof-post-badge" class="px-2 py-0.5 rounded bg-[#253026] border border-[#324034] text-xs font-semibold text-[#7bc47f]">Sipahi</span>
                 <span id="prof-streak-pill" class="px-2.5 py-0.5 rounded-full bg-[#2b241d] border border-[#5e4b34] text-xs font-bold text-[#d6a456]">5 Day Streak 🔥</span>
               </div>
@@ -719,6 +732,17 @@
               <strong id="prof-stat-dmg" class="text-sm text-[#d6a456]">640</strong>
             </div>
           </div>
+        </div>
+
+        <!-- Village Admin Power Panel (Visible Only to Founder / Admin) -->
+        <div id="room-admin-panel" class="hidden p-3.5 rounded-xl bg-[#241f18] border border-[#5e4b34] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div>
+            <strong class="text-[#d6a456]">Village Admin Controls (Founder Privileges)</strong>
+            <p class="text-[#a6b0a4] mt-0.5">You founded this Village — only you can Kick residents (in Posts / Village / Chat) and toggle Village Chat ON/OFF.</p>
+          </div>
+          <button id="btn-room-admin-chat-toggle" type="button" class="f-btn-timber px-3.5 py-2 text-xs shrink-0">
+            Turn Chat OFF
+          </button>
         </div>
 
         <!-- Direct Edit Current Profile & Village Name Form -->
@@ -984,6 +1008,8 @@
             bossHp: 620,
             bossMaxHp: 900,
             status: 'active',
+            founderMemberId: 4,
+            chatEnabled: true,
           },
           members: [
             { id: 1, name: 'Vansh Sharma', gender: 'male', post: 'King', rank: 1, bossDmg: 760, studyMins: 150, targetMins: 120, breakMins: 20, breakLimit: 60, streakDays: 9, bioTag: 'Algorithms & Physics', missionsCompleted: 5, skin: '#e8c39e', tunic: '#d6a456', focusing: true, task: 'Graph DP', detached: false },
@@ -1150,6 +1176,8 @@
           bossHp: v.bossHp ?? 500,
           bossMaxHp: v.bossMaxHp ?? 600,
           status: v.status || 'active',
+          founderMemberId: v.founderMemberId ?? (mappedMembers[0] ? mappedMembers[0].id : null),
+          chatEnabled: v.chatEnabled !== false,
         };
         state.members = mappedMembers;
         if (mappedTasks.length) state.tasks = mappedTasks;
@@ -2491,7 +2519,68 @@
         return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
 
+      function getAdminMemberId() {
+        if (state && state.village && state.village.founderMemberId != null) {
+          return state.village.founderMemberId;
+        }
+        const first = state && Array.isArray(state.members) ? state.members[0] : null;
+        return first ? first.id : null;
+      }
+
+      function isMemberAdmin(m) {
+        if (!m) return false;
+        const adminId = getAdminMemberId();
+        return adminId != null && m.id === adminId;
+      }
+
+      function isMeAdmin() {
+        return isMemberAdmin(getMe());
+      }
+
+      function toggleVillageChat() {
+        if (!isMeAdmin()) {
+          return notify('Only the Village Admin (Founder) can turn Village Chat ON or OFF.');
+        }
+        const nextEnabled = state.village.chatEnabled === false;
+        if (serverLive && serverSession) {
+          serverApi('/chat-toggle', {
+            villageId: serverSession.villageId,
+            actorMemberId: serverSession.memberId,
+            enabled: nextEnabled,
+          }).then((res) => {
+            applyServerSnapshot(res.snapshot, serverSession.memberId, false);
+            notify(nextEnabled ? 'Village Chat turned ON!' : 'Village Chat turned OFF (Focus Mode).');
+          }).catch((err) => notify(err.message));
+          return;
+        }
+        state.village.chatEnabled = nextEnabled;
+        const me = getMe();
+        state.logs.unshift(
+          nextEnabled
+            ? `Admin ${me.name} turned Village Chat ON.`
+            : `Admin ${me.name} turned Village Chat OFF (Focus Mode).`
+        );
+        state.chats.push({
+          id: Date.now(),
+          memberId: me.id,
+          senderName: me.name,
+          senderPost: 'Admin',
+          text: nextEnabled
+            ? 'Village Chat is now ON — coordinate your study blocks!'
+            : 'Village Chat is now OFF (Focus Mode). Only the Village Admin can post announcements.',
+          mediaType: 'none',
+          mediaData: null,
+          createdAt: new Date().toISOString(),
+        });
+        refreshAllDom();
+        saveState();
+        notify(nextEnabled ? 'Village Chat turned ON!' : 'Village Chat turned OFF (Focus Mode).');
+      }
+
       function kickResident(targetId) {
+        if (!isMeAdmin()) {
+          return notify('Only the Village Admin (Founder) can kick residents.');
+        }
         const target = state.members.find((m) => m.id === targetId && !m.detached);
         if (!target) return;
         if (target.isMe) return notify('You cannot kick yourself out of your Village.');
@@ -2505,24 +2594,26 @@
             targetMemberId: target.id,
           }).then((res) => {
             applyServerSnapshot(res.snapshot, serverSession.memberId, false);
-            notify(`Kicked ${target.name} out of the Village — 1 house plot opened!`);
+            notify(`Admin kicked ${target.name} out of the Village — 1 house plot opened!`);
           }).catch((err) => notify(err.message));
           return;
         }
         target.detached = true;
-        state.logs.unshift(`${getMe().name} kicked ${target.name} out of ${state.village.name}.`);
+        state.logs.unshift(`Admin ${getMe().name} kicked ${target.name} out of ${state.village.name}.`);
         state.chats.push({
           id: Date.now(),
           memberId: getMe().id,
           senderName: getMe().name,
-          senderPost: getMe().post,
-          text: `Removed ${target.name} from the Village.`,
+          senderPost: 'Admin',
+          text: `Admin removed ${target.name} from the Village.`,
+          mediaType: 'none',
+          mediaData: null,
           createdAt: new Date().toISOString(),
         });
         recomputePosts(state, false);
         refreshAllDom();
         saveState();
-        notify(`Kicked ${target.name} out of the Village!`);
+        notify(`Admin kicked ${target.name} out of the Village!`);
       }
 
       let pendingChatMedia = null; // { type: 'image' | 'audio', data: string, label: string }
@@ -2723,7 +2814,8 @@
       function renderInspector() {
         const m = state.members.find((x) => x.id === state.selectedMemberId && !x.detached) || getMe();
         if (!m) return;
-        $('insp-name').textContent = m.name + (m.isMe ? ' (You)' : '');
+        const mIsAdmin = isMemberAdmin(m);
+        $('insp-name').textContent = m.name + (m.isMe ? ' (You)' : '') + (mIsAdmin ? ' ★ Admin' : '');
         if ($('insp-bio')) $('insp-bio').textContent = m.bioTag || 'PCMB Scholar';
         $('insp-post-badge').textContent = m.post;
         $('insp-house-type').textContent = `${HOUSE_LABELS[m.post] || 'Woodland Home'} • Plot #${m.rank}`;
@@ -2742,7 +2834,7 @@
         const kickBtn = $('btn-insp-kick');
         if (editBtn) editBtn.classList.toggle('hidden', !m.isMe);
         if (kickBtn) {
-          const canKick = !m.isMe && !m.detached && state.village.mode !== 'solo' && state.village.maxMembers > 1;
+          const canKick = isMeAdmin() && !m.isMe && !m.detached && state.village.mode !== 'solo' && state.village.maxMembers > 1;
           kickBtn.classList.toggle('hidden', !canKick);
           kickBtn.dataset.kickId = String(m.id);
         }
@@ -2865,7 +2957,9 @@
         $('boss-my-lv').textContent = `Lv. ${myLv}`;
         $('boss-next-lv-dmg').textContent = 200 - (me.bossDmg % 200);
 
-        // View 4: 10-Position Hierarchy Cards (with Individual Streaks, Profile Inspect & Kick Out)
+        // View 4: 10-Position Hierarchy Cards (with Individual Streaks, Admin Badge, Profile Inspect & Admin-Only Kick)
+        const meAdmin = isMeAdmin();
+        const chatOn = v.chatEnabled !== false;
         const active = state.members.filter((m) => !m.detached);
         $('ranks-cap-pill').textContent = `${active.length} / ${v.maxMembers} Residents`;
         const rGrid = $('ranks-grid');
@@ -2874,7 +2968,8 @@
           const m = active[i];
           const card = document.createElement('div');
           if (m) {
-            const canKick = !m.isMe && v.mode !== 'solo' && v.maxMembers > 1;
+            const mAdmin = isMemberAdmin(m);
+            const canKick = meAdmin && !m.isMe && v.mode !== 'solo' && v.maxMembers > 1;
             card.className = `f-card p-4 flex items-center justify-between gap-3 ${m.isMe ? 'border-[#5fa066]' : ''}`;
             card.innerHTML = `
               <div class="flex items-center gap-3 min-w-0">
@@ -2884,6 +2979,7 @@
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <strong class="text-sm truncate">${esc(m.name)}${m.isMe ? ' (You)' : ''}</strong>
+                    ${mAdmin ? '<span class="px-1.5 py-0.5 rounded bg-[#d6a456] text-[#17120b] text-[10px] font-bold">Admin</span>' : ''}
                     <span class="px-2 py-0.5 rounded text-xs font-semibold ${
                       m.post === 'King' || m.post === 'Queen'
                         ? 'bg-[#d6a456] text-[#17120b]'
@@ -2903,7 +2999,7 @@
                 </div>
                 ${
                   canKick
-                    ? `<button type="button" data-kick-member="${m.id}" title="Kick ${esc(m.name)} out of Village" class="px-2.5 py-1.5 rounded-lg bg-[#3b1f1c] hover:bg-[#522723] border border-[#8c3d35] text-[#f2a69e] text-[11px] font-semibold">Kick</button>`
+                    ? `<button type="button" data-kick-member="${m.id}" title="Admin: Kick ${esc(m.name)} out of Village" class="px-2.5 py-1.5 rounded-lg bg-[#3b1f1c] hover:bg-[#522723] border border-[#8c3d35] text-[#f2a69e] text-[11px] font-semibold">Kick</button>`
                     : ''
                 }
               </div>
@@ -2926,9 +3022,44 @@
           btn.addEventListener('click', () => kickResident(Number(btn.dataset.kickMember)));
         });
 
-        // View 5: Live Village Chat
+        // View 5: Live Village Chat + Admin Chat ON/OFF Lock
         if ($('chat-online-pill')) $('chat-online-pill').textContent = `${active.length} / ${v.maxMembers} Residents`;
         if ($('chat-room-label')) $('chat-room-label').textContent = v.mode === 'solo' ? 'Solo Study Journal' : `Invite Code: ${v.inviteCode}`;
+        const statusPill = $('chat-status-pill');
+        if (statusPill) {
+          statusPill.textContent = chatOn ? 'Chat ON' : 'Chat OFF (Focus Lock)';
+          statusPill.className = chatOn
+            ? 'px-2 py-0.5 rounded bg-[#253026] border border-[#324034] text-[10px] font-semibold text-[#7bc47f]'
+            : 'px-2 py-0.5 rounded bg-[#3b1f1c] border border-[#8c3d35] text-[10px] font-semibold text-[#f2a69e]';
+        }
+        const chatAdminBtn = $('btn-admin-chat-toggle');
+        if (chatAdminBtn) {
+          chatAdminBtn.classList.toggle('hidden', !meAdmin);
+          chatAdminBtn.textContent = chatOn ? 'Turn Chat OFF' : 'Turn Chat ON';
+        }
+        const lockedBanner = $('chat-locked-banner');
+        if (lockedBanner) {
+          lockedBanner.classList.toggle('hidden', chatOn);
+          if ($('chat-locked-text')) {
+            $('chat-locked-text').textContent = meAdmin
+              ? 'Village Chat is OFF (Focus Mode) for members. As Village Admin, you can still post announcements or turn Chat back ON.'
+              : 'Village Chat is turned OFF by the Village Admin (Focus Mode). Only the Admin can send announcements.';
+          }
+        }
+        const chatLockedForMe = !chatOn && !meAdmin;
+        if ($('chat-quick-bar')) $('chat-quick-bar').classList.toggle('hidden', chatLockedForMe);
+        if ($('inp-chat-text')) {
+          $('inp-chat-text').disabled = chatLockedForMe;
+          $('inp-chat-text').placeholder = chatLockedForMe
+            ? 'Chat is paused by the Village Admin (Focus Mode)…'
+            : (meAdmin && !chatOn
+                ? 'Post an Admin Announcement (Chat is OFF for members)...'
+                : 'Type a message, or attach a Photo / Voice Note...');
+        }
+        if ($('btn-chat-photo')) $('btn-chat-photo').disabled = chatLockedForMe;
+        if ($('btn-chat-voice')) $('btn-chat-voice').disabled = chatLockedForMe;
+        if ($('btn-chat-submit')) $('btn-chat-submit').disabled = chatLockedForMe;
+
         const cList = $('chat-messages-list');
         if (cList) {
           cList.innerHTML = '';
@@ -2983,7 +3114,8 @@
         if (cRoster) {
           cRoster.innerHTML = '';
           active.forEach((m) => {
-            const canKick = !m.isMe && v.mode !== 'solo' && v.maxMembers > 1;
+            const mAdmin = isMemberAdmin(m);
+            const canKick = meAdmin && !m.isMe && v.mode !== 'solo' && v.maxMembers > 1;
             const row = document.createElement('div');
             row.className = 'p-2.5 rounded-lg bg-[#151b16] border border-[#324034] flex items-center justify-between gap-2';
             row.innerHTML = `
@@ -2991,6 +3123,7 @@
                 <div class="flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full ${m.focusing ? 'bg-[#7bc47f]' : 'bg-[#d6a456]'} shrink-0"></span>
                   <strong class="truncate">${esc(m.name)}${m.isMe ? ' (You)' : ''}</strong>
+                  ${mAdmin ? '<span class="px-1.5 py-px rounded bg-[#d6a456] text-[#17120b] text-[9px] font-bold">Admin</span>' : ''}
                   <span class="text-[10px] text-[#a6b0a4]">${esc(m.post)}</span>
                 </div>
                 <p class="text-[11px] text-[#a6b0a4] truncate mt-0.5">${m.streakDays ?? 1}d streak 🔥 • ${m.focusing ? `Studying: ${esc(m.task || 'Focus')}` : esc(m.bioTag || 'Ready')}</p>
@@ -3011,6 +3144,11 @@
         // View 6: Individual Scholar Profile Dashboard & Room Settings
         if ($('prof-avatar-badge')) $('prof-avatar-badge').textContent = (me.name || 'P').trim().charAt(0).toUpperCase();
         if ($('prof-display-name')) $('prof-display-name').textContent = me.name;
+        if ($('prof-admin-badge')) $('prof-admin-badge').classList.toggle('hidden', !meAdmin);
+        if ($('room-admin-panel')) $('room-admin-panel').classList.toggle('hidden', !meAdmin);
+        if ($('btn-room-admin-chat-toggle')) {
+          $('btn-room-admin-chat-toggle').textContent = chatOn ? 'Turn Chat OFF (Focus Mode)' : 'Turn Chat ON';
+        }
         if ($('prof-post-badge')) $('prof-post-badge').textContent = me.post;
         if ($('prof-streak-pill')) $('prof-streak-pill').textContent = `${myStreak} ${myStreak === 1 ? 'Day' : 'Days'} Streak 🔥`;
         if ($('prof-bio-display')) $('prof-bio-display').textContent = `${me.bioTag || 'PCMB Scholar'} • ${HOUSE_LABELS[me.post] || 'Village Home'} • Lv.${myLv}`;
@@ -3053,6 +3191,8 @@
         $('btn-goto-study').addEventListener('click', () => switchView('study'));
         $('btn-quick-go-tasks').addEventListener('click', () => switchView('study'));
         if ($('btn-goto-chat')) $('btn-goto-chat').addEventListener('click', () => switchView('chat'));
+        if ($('btn-admin-chat-toggle')) $('btn-admin-chat-toggle').addEventListener('click', toggleVillageChat);
+        if ($('btn-room-admin-chat-toggle')) $('btn-room-admin-chat-toggle').addEventListener('click', toggleVillageChat);
 
         const openProfileTab = () => {
           switchView('room');
@@ -3450,14 +3590,19 @@
               bossHp: mode === 'solo' ? 400 : 800,
               bossMaxHp: mode === 'solo' ? 400 : 800,
               status: 'active',
+              founderMemberId: 1,
+              chatEnabled: true,
             },
             members: [
-              { id: 1, name: pname, gender, post: 'Villager', rank: 1, bossDmg: 0, studyMins: 0, targetMins: 120, breakMins: 0, breakLimit: 60, skin: '#eabfa0', tunic: '#6eb375', focusing: false, task: '', detached: false, isMe: true },
+              { id: 1, name: pname, gender, post: 'Villager', rank: 1, bossDmg: 0, studyMins: 0, targetMins: 120, breakMins: 0, breakLimit: 60, streakDays: 1, bioTag: 'Founder • PCMB Scholar', missionsCompleted: 0, skin: '#eabfa0', tunic: '#6eb375', focusing: false, task: '', detached: false, isMe: true },
             ],
             tasks: [
               { id: Date.now(), title: 'Complete First 30m Study Block', subject: 'Physics', mins: 30, done: false },
             ],
             logs: [`${pname} founded ${vname} (${mode === 'solo' ? 'Solo Village' : '10-Seat Village'}).`],
+            chats: [
+              { id: Date.now(), memberId: 1, senderName: pname, senderPost: 'Admin', text: `Welcome to ${vname}!`, mediaType: 'none', mediaData: null, createdAt: new Date().toISOString() },
+            ],
           };
           switchView('village');
           refreshAllDom();
