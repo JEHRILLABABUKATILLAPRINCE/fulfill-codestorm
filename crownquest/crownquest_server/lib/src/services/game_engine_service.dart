@@ -1751,4 +1751,102 @@ class GameEngineService {
       ),
     );
   }
+
+  /// Links a verified Google Account (sub, email, name, avatarUrl) to an existing or new scholar,
+  /// restoring their Village, Streak, Study Hours, and Head Aura across any device!
+  static Future<({VillageSnapshot snapshot, int memberId, bool restored})>
+      signInWithGoogle(
+    Session session, {
+    required String googleSub,
+    required String email,
+    required String displayName,
+    String? avatarUrl,
+    int? currentVillageId,
+    int? currentMemberId,
+  }) async {
+    final cleanSub = googleSub.trim();
+    final cleanEmail = email.trim().toLowerCase();
+    final cleanName = displayName.trim().isEmpty
+        ? cleanEmail.split('@').first
+        : displayName.trim();
+    final safeName =
+        cleanName.length > 32 ? cleanName.substring(0, 32) : cleanName;
+
+    // 1) Check if this Google account already has an active VillageMember in PostgreSQL
+    final existing = await VillageMember.db.find(
+      session,
+      where: (t) => t.googleSub.equals(cleanSub) & t.isDetached.equals(false),
+      orderBy: (t) => t.lastTaskAt.desc(),
+      limit: 1,
+    );
+
+    if (existing.isNotEmpty) {
+      var m = existing.first;
+      final village = await Village.db.findById(session, m.villageId);
+      if (village != null) {
+        m = m.copyWith(
+          email: cleanEmail,
+          avatarUrl: avatarUrl ?? m.avatarUrl,
+        );
+        await VillageMember.db.updateRow(session, m);
+        final snap = await buildAndBroadcastSnapshot(session, m.villageId);
+        return (snapshot: snap, memberId: m.id!, restored: true);
+      }
+    }
+
+    // 2) Otherwise, if user is currently in a guest Village, link that scholar to this Google account!
+    if (currentVillageId != null && currentMemberId != null) {
+      final guest = await VillageMember.db.findById(session, currentMemberId);
+      if (guest != null &&
+          guest.villageId == currentVillageId &&
+          !guest.isDetached &&
+          (guest.googleSub == null || guest.googleSub!.isEmpty)) {
+        final nextName =
+            guest.playerName == 'Prince' || guest.playerName == 'Scholar'
+                ? safeName
+                : guest.playerName;
+        await VillageMember.db.updateRow(
+          session,
+          guest.copyWith(
+            playerName: nextName,
+            googleSub: cleanSub,
+            email: cleanEmail,
+            avatarUrl: avatarUrl,
+          ),
+        );
+        await _logEvent(
+          session,
+          villageId: currentVillageId,
+          eventType: 'join',
+          actorName: nextName,
+          headline: '$nextName linked their Google Account ($cleanEmail) — progress synced to cloud!',
+        );
+        final snap = await buildAndBroadcastSnapshot(session, currentVillageId);
+        return (snapshot: snap, memberId: guest.id!, restored: false);
+      }
+    }
+
+    // 3) Brand-new Google user with no guest village: create a live 10-seat demo village for them!
+    final created = await createPopulatedRoyalDemo(
+      session,
+      playerName: safeName,
+      gender: 'male',
+    );
+    final founder = await VillageMember.db.findById(session, created.memberId);
+    if (founder != null) {
+      await VillageMember.db.updateRow(
+        session,
+        founder.copyWith(
+          googleSub: cleanSub,
+          email: cleanEmail,
+          avatarUrl: avatarUrl,
+        ),
+      );
+    }
+    final snap = await buildAndBroadcastSnapshot(
+      session,
+      created.snapshot.village.id!,
+    );
+    return (snapshot: snap, memberId: created.memberId, restored: false);
+  }
 }

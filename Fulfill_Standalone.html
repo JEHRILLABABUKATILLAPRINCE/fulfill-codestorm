@@ -12,6 +12,7 @@
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <title>Fulfill — Study Studio &amp; Living Village</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     /* Earthy Forest-Green & Timber-Brown Natural Palette */
     .fulfill-theme {
@@ -763,6 +764,29 @@
               <span class="block text-[10px] uppercase tracking-wider text-[#a6b0a4]">Boss DMG</span>
               <strong id="prof-stat-dmg" class="text-sm text-[#d6a456]">640</strong>
             </div>
+          </div>
+        </div>
+
+        <!-- Google Sign-In Cloud Sync Account Panel -->
+        <div id="google-auth-panel" class="p-3.5 rounded-xl bg-[#151b16] border border-[#324034] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="google-user-avatar" src="" alt="Google profile" class="hidden w-9 h-9 rounded-full border border-[#5fa066] object-cover shrink-0" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <strong id="google-auth-title" class="text-[#f0ece1]">Sync Progress with Google Account</strong>
+                <span id="google-verified-badge" class="hidden px-1.5 py-0.5 rounded bg-[#253026] border border-[#5fa066] text-[10px] font-semibold text-[#7bc47f]">Google Verified ✓</span>
+              </div>
+              <p id="google-auth-sub" class="text-[#a6b0a4] mt-0.5 truncate">Sign in with Google to save &amp; restore your Village, Streak, Study Hours, and Head Aura on any device.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div id="google-signin-btn-slot"></div>
+            <button id="btn-google-fallback" type="button" class="hidden px-3 py-2 rounded-lg bg-[#253026] hover:bg-[#2f3d30] border border-[#5fa066]/70 text-[#f0ece1] text-xs font-semibold flex items-center gap-2 transition">
+              <span>G</span><span>Continue with Google</span>
+            </button>
+            <button id="btn-google-signout" type="button" class="hidden f-btn-ghost px-3 py-1.5 text-xs text-[#f2a69e]">
+              Sign Out
+            </button>
           </div>
         </div>
 
@@ -4409,6 +4433,137 @@
         CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); return this; };
       }
 
+      // ==================== GOOGLE SIGN-IN (SERVERPOD VERIFIED CLOUD SYNC) ====================
+      const GOOGLE_USER_KEY = 'fulfill_google_user_v1';
+      let googleUser = null;
+      let googleClientId = '';
+
+      try {
+        const rawG = localStorage.getItem(GOOGLE_USER_KEY);
+        if (rawG) googleUser = JSON.parse(rawG);
+      } catch (_) {}
+
+      function saveGoogleUser(u) {
+        googleUser = u;
+        try {
+          if (u) localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify(u));
+          else localStorage.removeItem(GOOGLE_USER_KEY);
+        } catch (_) {}
+        renderGoogleAuthUi();
+      }
+
+      function renderGoogleAuthUi() {
+        const avatar = $('google-user-avatar');
+        const title = $('google-auth-title');
+        const sub = $('google-auth-sub');
+        const badge = $('google-verified-badge');
+        const slot = $('google-signin-btn-slot');
+        const fbBtn = $('btn-google-fallback');
+        const outBtn = $('btn-google-signout');
+
+        if (googleUser && googleUser.email) {
+          if (avatar) {
+            if (googleUser.avatarUrl) {
+              avatar.src = googleUser.avatarUrl;
+              avatar.classList.remove('hidden');
+            } else {
+              avatar.classList.add('hidden');
+            }
+          }
+          if (title) title.textContent = googleUser.name || 'Google Scholar';
+          if (sub) sub.textContent = `${googleUser.email} • Village & Streak backed up to Serverpod Cloud`;
+          if (badge) badge.classList.remove('hidden');
+          if (slot) slot.classList.add('hidden');
+          if (fbBtn) fbBtn.classList.add('hidden');
+          if (outBtn) outBtn.classList.remove('hidden');
+        } else {
+          if (avatar) avatar.classList.add('hidden');
+          if (title) title.textContent = 'Sync Progress with Google Account';
+          if (sub) {
+            sub.textContent = googleClientId
+              ? 'Sign in with Google to save & restore your Village, Streak, Study Hours, and Head Aura on any device.'
+              : 'Google Auth backend is ready! Set GOOGLE_CLIENT_ID in Serverpod Cloud to activate 1-tap Google Sign-In.';
+          }
+          if (badge) badge.classList.add('hidden');
+          if (outBtn) outBtn.classList.add('hidden');
+          if (slot) slot.classList.toggle('hidden', !googleClientId);
+          if (fbBtn) fbBtn.classList.toggle('hidden', Boolean(googleClientId));
+        }
+      }
+
+      async function handleGoogleCredentialResponse(response) {
+        const idToken = response && response.credential ? response.credential : '';
+        if (!idToken) return notify('Google Sign-In did not return a credential.');
+        try {
+          const res = await serverApi('/auth/google', {
+            idToken,
+            villageId: serverSession ? serverSession.villageId : null,
+            memberId: serverSession ? serverSession.memberId : null,
+          });
+          if (res.user) saveGoogleUser(res.user);
+          saveServerSession(res.snapshot.village.id, res.memberId);
+          applyServerSnapshot(res.snapshot, res.memberId, false);
+          connectServerSse(res.snapshot.village.id);
+          notify(
+            res.restored
+              ? `Welcome back ${res.user?.name || ''}! Restored your Village & Streak from Google Cloud.`
+              : `Signed in with Google (${res.user?.email || ''}) — progress synced!`
+          );
+        } catch (err) {
+          notify(`Google Sign-In failed: ${err.message}`);
+        }
+      }
+
+      function mountGoogleButton() {
+        const slot = $('google-signin-btn-slot');
+        if (!slot || !googleClientId || !window.google || !window.google.accounts || !window.google.accounts.id) {
+          return false;
+        }
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: handleGoogleCredentialResponse,
+        });
+        slot.innerHTML = '';
+        window.google.accounts.id.renderButton(slot, {
+          theme: 'filled_black',
+          size: 'medium',
+          shape: 'pill',
+          text: 'continue_with',
+        });
+        renderGoogleAuthUi();
+        return true;
+      }
+
+      async function initGoogleSignIn() {
+        if ($('btn-google-signout')) {
+          $('btn-google-signout').addEventListener('click', () => {
+            try { window.google?.accounts?.id?.disableAutoSelect(); } catch (_) {}
+            saveGoogleUser(null);
+            notify('Signed out of Google Account (continuing as Guest).');
+          });
+        }
+        if ($('btn-google-fallback')) {
+          $('btn-google-fallback').addEventListener('click', () => {
+            notify('Add GOOGLE_CLIENT_ID in Serverpod Cloud env vars to activate live Google Sign-In.');
+          });
+        }
+        renderGoogleAuthUi();
+        try {
+          const cfg = await serverApi('/auth/config');
+          if (cfg && cfg.googleEnabled && cfg.googleClientId) {
+            googleClientId = cfg.googleClientId;
+            renderGoogleAuthUi();
+            if (!mountGoogleButton()) {
+              let tries = 0;
+              const iv = setInterval(() => {
+                tries += 1;
+                if (mountGoogleButton() || tries > 20) clearInterval(iv);
+              }, 300);
+            }
+          }
+        } catch (_) {}
+      }
+
       function bootFulfill() {
         try { bindUi(); } catch (e) { console.error('bindUi error:', e); }
         try { switchView(state.currentView || 'village'); } catch (e) { console.error('switchView error:', e); }
@@ -4416,6 +4571,7 @@
         try { renderVillageFrame(performance.now()); } catch (e) { console.error('renderVillageFrame error:', e); }
         try { renderBossArenaFrame(0); } catch (_) {}
         initServerpodSync();
+        initGoogleSignIn();
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           navigator.serviceWorker.register('/sw.js').catch(() => {});
         }

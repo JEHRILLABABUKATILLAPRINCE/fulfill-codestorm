@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:serverpod/serverpod.dart';
@@ -20,6 +21,8 @@ class GameApiModule extends Route {
   void injectIn(RelicRouter router) {
     router
       ..get('/health', _health)
+      ..get('/auth/config', _authConfig)
+      ..post('/auth/google', _authGoogle)
       ..get('/village/:id', _getVillage)
       ..get('/events/:id', _streamEvents)
       ..post('/create', _createVillage)
@@ -85,6 +88,107 @@ class GameApiModule extends Route {
       'engine': 'CrownQuest Serverpod 4.2 Engine',
       'time': DateTime.now().toUtc().toIso8601String(),
     });
+  }
+
+  /// Exposes public Google OAuth Web Client ID configured via Serverpod Cloud env var GOOGLE_CLIENT_ID.
+  Future<Result> _authConfig(Request request) async {
+    final clientId = (Platform.environment['GOOGLE_CLIENT_ID'] ?? '').trim();
+    return _jsonOk({
+      'ok': true,
+      'googleClientId': clientId,
+      'googleEnabled': clientId.isNotEmpty,
+    });
+  }
+
+  /// Verifies a Google Identity Services ID token with Google's tokeninfo endpoint
+  /// and restores or links the scholar's Village & Streak in PostgreSQL.
+  Future<Result> _authGoogle(Request request) async {
+    try {
+      final clientId = (Platform.environment['GOOGLE_CLIENT_ID'] ?? '').trim();
+      if (clientId.isEmpty) {
+        return _jsonError(
+          'Google Sign-In is not yet configured on the server (set GOOGLE_CLIENT_ID in Serverpod Cloud).',
+          503,
+        );
+      }
+
+      final body = await _readJson(request);
+      final idToken = (body['idToken'] ?? '').toString().trim();
+      if (idToken.isEmpty) {
+        return _jsonError('Missing Google idToken.', 400);
+      }
+
+      // Verify ID token directly with Google OAuth2 tokeninfo endpoint
+      final uri = Uri.https('oauth2.googleapis.com', '/tokeninfo', {
+        'id_token': idToken,
+      });
+      final httpClient = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 10);
+      Map<String, dynamic> claims;
+      try {
+        final req = await httpClient.getUrl(uri);
+        final res = await req.close();
+        final text = await res.transform(utf8.decoder).join();
+        if (res.statusCode != 200) {
+          return _jsonError('Invalid or expired Google Sign-In token.', 401);
+        }
+        final decoded = jsonDecode(text);
+        if (decoded is! Map<String, dynamic>) {
+          return _jsonError('Unexpected response from Google Auth.', 401);
+        }
+        claims = decoded;
+      } finally {
+        httpClient.close(force: true);
+      }
+
+      final aud = (claims['aud'] ?? '').toString().trim();
+      final sub = (claims['sub'] ?? '').toString().trim();
+      final email = (claims['email'] ?? '').toString().trim();
+      final emailVerified = (claims['email_verified'] ?? '').toString();
+      final name = (claims['name'] ?? '').toString().trim();
+      final picture = (claims['picture'] ?? '').toString().trim();
+
+      if (aud != clientId) {
+        return _jsonError('Google token audience mismatch.', 401);
+      }
+      if (sub.isEmpty || email.isEmpty) {
+        return _jsonError('Google token missing account identity.', 401);
+      }
+      if (emailVerified != 'true' && emailVerified != 'True') {
+        return _jsonError('Please use a verified Google email address.', 401);
+      }
+
+      final session = await request.session;
+      final currentVillageId = body['villageId'] is num
+          ? (body['villageId'] as num).toInt()
+          : null;
+      final currentMemberId = body['memberId'] is num
+          ? (body['memberId'] as num).toInt()
+          : null;
+
+      final result = await GameEngineService.signInWithGoogle(
+        session,
+        googleSub: sub,
+        email: email,
+        displayName: name.isNotEmpty ? name : email.split('@').first,
+        avatarUrl: picture.isNotEmpty ? picture : null,
+        currentVillageId: currentVillageId,
+        currentMemberId: currentMemberId,
+      );
+
+      return _jsonOk({
+        ..._serializeSnapshot(result.snapshot, memberId: result.memberId),
+        'restored': result.restored,
+        'user': {
+          'googleSub': sub,
+          'email': email,
+          'name': name.isNotEmpty ? name : email.split('@').first,
+          'avatarUrl': picture.isNotEmpty ? picture : null,
+        },
+      });
+    } catch (e) {
+      return _jsonError(e, 400);
+    }
   }
 
   Future<Result> _getVillage(Request request) async {

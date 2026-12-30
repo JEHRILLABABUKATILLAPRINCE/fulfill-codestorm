@@ -759,6 +759,24 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: '\'fire\'',
         ),
         _isp.ColumnDefinition(
+          name: 'googleSub',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'email',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'avatarUrl',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
           name: 'joinedAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: false,

@@ -38,6 +38,9 @@ abstract class VillageMember
     int? streakDays,
     String? bioTag,
     String? auraElement,
+    this.googleSub,
+    this.email,
+    this.avatarUrl,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) : gender = gender ?? 'male',
@@ -85,6 +88,9 @@ abstract class VillageMember
     int? streakDays,
     String? bioTag,
     String? auraElement,
+    String? googleSub,
+    String? email,
+    String? avatarUrl,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) = _VillageMemberImpl;
@@ -121,6 +127,9 @@ abstract class VillageMember
       streakDays: jsonSerialization['streakDays'] as int?,
       bioTag: jsonSerialization['bioTag'] as String?,
       auraElement: jsonSerialization['auraElement'] as String?,
+      googleSub: jsonSerialization['googleSub'] as String?,
+      email: jsonSerialization['email'] as String?,
+      avatarUrl: jsonSerialization['avatarUrl'] as String?,
       joinedAt: jsonSerialization['joinedAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['joinedAt']),
@@ -179,6 +188,12 @@ abstract class VillageMember
 
   String auraElement;
 
+  String? googleSub;
+
+  String? email;
+
+  String? avatarUrl;
+
   DateTime joinedAt;
 
   DateTime lastTaskAt;
@@ -212,6 +227,9 @@ abstract class VillageMember
     int? streakDays,
     String? bioTag,
     String? auraElement,
+    String? googleSub,
+    String? email,
+    String? avatarUrl,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   });
@@ -241,6 +259,9 @@ abstract class VillageMember
       'streakDays': streakDays,
       'bioTag': bioTag,
       'auraElement': auraElement,
+      if (googleSub != null) 'googleSub': googleSub,
+      if (email != null) 'email': email,
+      if (avatarUrl != null) 'avatarUrl': avatarUrl,
       'joinedAt': joinedAt.toJson(),
       'lastTaskAt': lastTaskAt.toJson(),
     };
@@ -272,6 +293,9 @@ abstract class VillageMember
       'streakDays': streakDays,
       'bioTag': bioTag,
       'auraElement': auraElement,
+      if (googleSub != null) 'googleSub': googleSub,
+      if (email != null) 'email': email,
+      if (avatarUrl != null) 'avatarUrl': avatarUrl,
       'joinedAt': joinedAt.toJson(),
       'lastTaskAt': lastTaskAt.toJson(),
     };
@@ -331,6 +355,9 @@ class _VillageMemberImpl extends VillageMember {
     int? streakDays,
     String? bioTag,
     String? auraElement,
+    String? googleSub,
+    String? email,
+    String? avatarUrl,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) : super._(
@@ -356,6 +383,9 @@ class _VillageMemberImpl extends VillageMember {
          streakDays: streakDays,
          bioTag: bioTag,
          auraElement: auraElement,
+         googleSub: googleSub,
+         email: email,
+         avatarUrl: avatarUrl,
          joinedAt: joinedAt,
          lastTaskAt: lastTaskAt,
        );
@@ -387,6 +417,9 @@ class _VillageMemberImpl extends VillageMember {
     int? streakDays,
     String? bioTag,
     String? auraElement,
+    Object? googleSub = _Undefined,
+    Object? email = _Undefined,
+    Object? avatarUrl = _Undefined,
     DateTime? joinedAt,
     DateTime? lastTaskAt,
   }) {
@@ -413,6 +446,9 @@ class _VillageMemberImpl extends VillageMember {
       streakDays: streakDays ?? this.streakDays,
       bioTag: bioTag ?? this.bioTag,
       auraElement: auraElement ?? this.auraElement,
+      googleSub: googleSub is String? ? googleSub : this.googleSub,
+      email: email is String? ? email : this.email,
+      avatarUrl: avatarUrl is String? ? avatarUrl : this.avatarUrl,
       joinedAt: joinedAt ?? this.joinedAt,
       lastTaskAt: lastTaskAt ?? this.lastTaskAt,
     );
@@ -525,6 +561,21 @@ class VillageMemberUpdateTable extends _is.UpdateTable<VillageMemberTable> {
 
   _is.ColumnValue<String, String> auraElement(String value) => _is.ColumnValue(
     table.auraElement,
+    value,
+  );
+
+  _is.ColumnValue<String, String> googleSub(String? value) => _is.ColumnValue(
+    table.googleSub,
+    value,
+  );
+
+  _is.ColumnValue<String, String> email(String? value) => _is.ColumnValue(
+    table.email,
+    value,
+  );
+
+  _is.ColumnValue<String, String> avatarUrl(String? value) => _is.ColumnValue(
+    table.avatarUrl,
     value,
   );
 
@@ -648,6 +699,18 @@ class VillageMemberTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    googleSub = _is.ColumnString(
+      'googleSub',
+      this,
+    );
+    email = _is.ColumnString(
+      'email',
+      this,
+    );
+    avatarUrl = _is.ColumnString(
+      'avatarUrl',
+      this,
+    );
     joinedAt = _is.ColumnDateTime(
       'joinedAt',
       this,
@@ -704,6 +767,12 @@ class VillageMemberTable extends _is.Table<int?> {
 
   late final _is.ColumnString auraElement;
 
+  late final _is.ColumnString googleSub;
+
+  late final _is.ColumnString email;
+
+  late final _is.ColumnString avatarUrl;
+
   late final _is.ColumnDateTime joinedAt;
 
   late final _is.ColumnDateTime lastTaskAt;
@@ -732,6 +801,9 @@ class VillageMemberTable extends _is.Table<int?> {
     streakDays,
     bioTag,
     auraElement,
+    googleSub,
+    email,
+    avatarUrl,
     joinedAt,
     lastTaskAt,
   ];
