@@ -1,0 +1,26 @@
+{
+  "name": "Fulfill — Living Study Village & PCMB Studio",
+  "short_name": "Fulfill",
+  "description": "Distraction-free PCMB Study Studio paired with a 10-seat Clash-style Living Study Village powered by Serverpod 4.2.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#151b16",
+  "theme_color": "#151b16",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
